@@ -1,0 +1,109 @@
+{
+  "app": {
+    "name": "NeruShort",
+    "tagline": "Download & Edit Videos for Short Content"
+  },
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "download": "Download",
+    "share": "Share",
+    "retry": "Retry",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "info": "Info"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "forgotPassword": "Forgot Password?",
+    "loginSuccess": "Login successful",
+    "registerSuccess": "Registration successful",
+    "invalidCredentials": "Invalid email or password",
+    "emailRequired": "Email is required",
+    "passwordRequired": "Password is required",
+    "invalidEmail": "Please enter a valid email"
+  },
+  "home": {
+    "title": "NeruShort",
+    "pasteUrl": "Paste video URL here",
+    "supportedPlatforms": "Supported Platforms",
+    "recentDownloads": "Recent Downloads",
+    "noRecentDownloads": "No recent downloads"
+  },
+  "download": {
+    "title": "Download",
+    "downloading": "Downloading...",
+    "completed": "Download completed",
+    "failed": "Download failed",
+    "cancelled": "Download cancelled",
+    "queue": "Download Queue",
+    "progress": "Progress",
+    "speed": "Speed",
+    "timeRemaining": "Time remaining",
+    "selectQuality": "Select Quality",
+    "removeWatermark": "Remove Watermark",
+    "hdQuality": "HD Quality"
+  },
+  "edit": {
+    "title": "Edit Video",
+    "trim": "Trim",
+    "addWatermark": "Add Watermark",
+    "preview": "Preview",
+    "save": "Save Video",
+    "duration": "Duration",
+    "startTime": "Start Time",
+    "endTime": "End Time"
+  },
+  "settings": {
+    "title": "Settings",
+    "general": "General",
+    "downloads": "Downloads",
+    "privacy": "Privacy",
+    "about": "About",
+    "language": "Language",
+    "theme": "Theme",
+    "downloadLocation": "Download Location",
+    "autoCleanup": "Auto Cleanup",
+    "notifications": "Notifications"
+  },
+  "profile": {
+    "title": "Profile",
+    "account": "Account",
+    "subscription": "Subscription",
+    "usage": "Usage",
+    "support": "Support",
+    "upgradeNow": "Upgrade Now",
+    "freePlan": "Free Plan",
+    "premiumPlan": "Premium Plan",
+    "downloadsRemaining": "Downloads Remaining",
+    "editsRemaining": "Edits Remaining"
+  },
+  "errors": {
+    "noInternet": "No internet connection available",
+    "connectionTimeout": "Connection timeout. Please try again",
+    "serverUnavailable": "Server is currently unavailable",
+    "unsupportedUrl": "URL not supported or invalid",
+    "videoNotFound": "Video not found or may be private",
+    "downloadFailed": "Download failed. Please try again",
+    "insufficientStorage": "Not enough storage space available",
+    "storagePermissionDenied": "Storage permission is required to save files",
+    "trialExpired": "Trial period has expired. Upgrade to premium",
+    "featureNotAvailable": "This feature is not available in your plan"
+  },
+  "platforms": {
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "reddit": "Reddit"
+  }
+}

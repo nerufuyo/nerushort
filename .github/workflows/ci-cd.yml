@@ -1,0 +1,374 @@
+name: NeruShort CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop, release/* ]
+  pull_request:
+    branches: [ main, develop ]
+  release:
+    types: [ published ]
+
+env:
+  FLUTTER_VERSION: '3.24.0'
+  JAVA_VERSION: '17'
+
+jobs:
+  # Code Quality and Testing
+  test:
+    name: Test & Code Quality
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Setup Java
+      uses: actions/setup-java@v3
+      with:
+        distribution: 'zulu'
+        java-version: ${{ env.JAVA_VERSION }}
+        
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Install dependencies
+      run: flutter pub get
+      
+    - name: Verify formatting
+      run: dart format --output=none --set-exit-if-changed .
+      
+    - name: Analyze project source
+      run: dart analyze --fatal-infos
+      
+    - name: Run unit tests
+      run: flutter test --coverage --test-randomize-ordering-seed random
+      
+    - name: Check code coverage
+      uses: VeryGoodOpenSource/very_good_coverage@v2
+      with:
+        path: coverage/lcov.info
+        min_coverage: 70
+        
+    - name: Upload coverage reports
+      uses: codecov/codecov-action@v3
+      with:
+        file: coverage/lcov.info
+        name: nerushort-coverage
+        fail_ci_if_error: true
+
+  # Security Scanning
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: test
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Run dependency vulnerability scan
+      run: |
+        flutter pub deps
+        flutter pub audit
+      continue-on-error: true
+      
+    - name: Setup Node.js for npm audit
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        
+    - name: Check for secrets
+      uses: trufflesecurity/trufflehog@main
+      with:
+        path: ./
+        base: main
+        head: HEAD
+
+  # Build Android APK
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    needs: [test, security]
+    if: github.event_name == 'push' || github.event_name == 'release'
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Setup Java
+      uses: actions/setup-java@v3
+      with:
+        distribution: 'zulu'
+        java-version: ${{ env.JAVA_VERSION }}
+        
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Install dependencies
+      run: flutter pub get
+      
+    - name: Create environment files
+      run: |
+        echo "Creating environment configuration files..."
+        cp .env.example .env
+        
+    - name: Configure signing key
+      if: github.event_name == 'release'
+      run: |
+        echo ${{ secrets.ANDROID_SIGNING_KEY }} | base64 -d > android/app/keystore.jks
+        echo "storeFile=keystore.jks" >> android/key.properties
+        echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/key.properties
+        echo "storePassword=${{ secrets.STORE_PASSWORD }}" >> android/key.properties
+        echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/key.properties
+        
+    - name: Build Android APK (Debug)
+      if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+      run: flutter build apk --debug
+      
+    - name: Build Android APK (Release)
+      if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+      run: |
+        flutter build apk --release \
+          --obfuscate \
+          --split-debug-info=build/app/outputs/symbols \
+          --tree-shake-icons
+          
+    - name: Build Android App Bundle (Release)
+      if: github.event_name == 'release'
+      run: |
+        flutter build appbundle --release \
+          --obfuscate \
+          --split-debug-info=build/app/outputs/symbols \
+          --tree-shake-icons
+          
+    - name: Upload APK artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: android-apk
+        path: build/app/outputs/flutter-apk/
+        retention-days: 30
+        
+    - name: Upload App Bundle artifact
+      if: github.event_name == 'release'
+      uses: actions/upload-artifact@v3
+      with:
+        name: android-aab
+        path: build/app/outputs/bundle/release/
+        retention-days: 90
+
+  # Build iOS (requires macOS runner)
+  build-ios:
+    name: Build iOS
+    runs-on: macos-latest
+    needs: [test, security]
+    if: github.event_name == 'release'
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Install dependencies
+      run: flutter pub get
+      
+    - name: Setup iOS signing
+      uses: apple-actions/import-codesign-certs@v1
+      with:
+        p12-file-base64: ${{ secrets.IOS_P12_BASE64 }}
+        p12-password: ${{ secrets.IOS_P12_PASSWORD }}
+        
+    - name: Setup provisioning profile
+      uses: apple-actions/download-provisioning-profiles@v1
+      with:
+        bundle-id: com.nerustudio.nerushort
+        profile-type: 'IOS_APP_STORE'
+        issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
+        api-key-id: ${{ secrets.APPSTORE_KEY_ID }}
+        api-private-key: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+        
+    - name: Build iOS
+      run: |
+        flutter build ios --release --no-codesign
+        
+    - name: Build iOS Archive
+      run: |
+        xcodebuild -workspace ios/Runner.xcworkspace \
+          -scheme Runner \
+          -configuration Release \
+          -destination generic/platform=iOS \
+          -archivePath build/ios/Runner.xcarchive \
+          archive
+          
+    - name: Export IPA
+      run: |
+        xcodebuild -exportArchive \
+          -archivePath build/ios/Runner.xcarchive \
+          -exportOptionsPlist ios/ExportOptions.plist \
+          -exportPath build/ios/ipa
+          
+    - name: Upload IPA artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: ios-ipa
+        path: build/ios/ipa/
+        retention-days: 90
+
+  # Deploy to Firebase App Distribution (Beta Testing)
+  deploy-beta:
+    name: Deploy Beta
+    runs-on: ubuntu-latest
+    needs: [build-android]
+    if: github.ref == 'refs/heads/develop'
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Download Android APK
+      uses: actions/download-artifact@v3
+      with:
+        name: android-apk
+        path: build/app/outputs/flutter-apk/
+        
+    - name: Deploy to Firebase App Distribution
+      uses: wzieba/Firebase-Distribution-Github-Action@v1
+      with:
+        appId: ${{ secrets.FIREBASE_APP_ID }}
+        serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        groups: beta-testers
+        file: build/app/outputs/flutter-apk/app-debug.apk
+        releaseNotes: |
+          Beta build from commit ${{ github.sha }}
+          
+          Changes in this build:
+          ${{ github.event.head_commit.message }}
+
+  # Deploy to Google Play Store (Production)
+  deploy-play-store:
+    name: Deploy to Play Store
+    runs-on: ubuntu-latest
+    needs: [build-android, build-ios]
+    if: github.event_name == 'release'
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Download Android App Bundle
+      uses: actions/download-artifact@v3
+      with:
+        name: android-aab
+        path: build/app/outputs/bundle/release/
+        
+    - name: Deploy to Play Store
+      uses: r0adkll/upload-google-play@v1
+      with:
+        serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+        packageName: com.nerustudio.nerushort
+        releaseFiles: build/app/outputs/bundle/release/app-release.aab
+        track: production
+        status: completed
+        whatsNewDirectory: fastlane/metadata/android/en-US/changelogs/
+
+  # Deploy to App Store (Production)
+  deploy-app-store:
+    name: Deploy to App Store
+    runs-on: macos-latest
+    needs: [build-ios]
+    if: github.event_name == 'release'
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Download iOS IPA
+      uses: actions/download-artifact@v3
+      with:
+        name: ios-ipa
+        path: build/ios/ipa/
+        
+    - name: Upload to App Store
+      uses: apple-actions/upload-testflight-build@v1
+      with:
+        app-path: build/ios/ipa/Runner.ipa
+        issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
+        api-key-id: ${{ secrets.APPSTORE_KEY_ID }}
+        api-private-key: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+
+  # Performance Testing
+  performance-test:
+    name: Performance Test
+    runs-on: ubuntu-latest
+    needs: [build-android]
+    if: github.event_name == 'pull_request'
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Install dependencies
+      run: flutter pub get
+      
+    - name: Run integration tests
+      run: flutter test integration_test/
+      
+    - name: Analyze bundle size
+      run: |
+        flutter build apk --analyze-size --target-platform android-arm64
+        
+    - name: Comment PR with performance metrics
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          const path = 'build/app/outputs/flutter-apk/app-release.apk';
+          if (fs.existsSync(path)) {
+            const stats = fs.statSync(path);
+            const fileSizeInMB = (stats.size / (1024 * 1024)).toFixed(2);
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `📊 **Performance Metrics**\n\n` +
+                    `APK Size: ${fileSizeInMB} MB\n` +
+                    `Build completed successfully ✅`
+            });
+          }
+
+  # Notification
+  notify:
+    name: Notify Team
+    runs-on: ubuntu-latest
+    needs: [deploy-play-store, deploy-app-store]
+    if: always() && github.event_name == 'release'
+    
+    steps:
+    - name: Notify success
+      if: needs.deploy-play-store.result == 'success' && needs.deploy-app-store.result == 'success'
+      run: |
+        echo "🚀 NeruShort ${{ github.event.release.tag_name }} deployed successfully!"
+        
+    - name: Notify failure
+      if: needs.deploy-play-store.result == 'failure' || needs.deploy-app-store.result == 'failure'
+      run: |
+        echo "❌ NeruShort deployment failed!"
+        exit 1

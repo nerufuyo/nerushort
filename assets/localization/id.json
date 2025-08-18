@@ -1,0 +1,109 @@
+{
+  "app": {
+    "name": "NeruShort",
+    "tagline": "Unduh & Edit Video untuk Konten Pendek"
+  },
+  "common": {
+    "ok": "OK",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "edit": "Edit",
+    "download": "Unduh",
+    "share": "Bagikan",
+    "retry": "Coba Lagi",
+    "loading": "Memuat...",
+    "error": "Error",
+    "success": "Berhasil",
+    "warning": "Peringatan",
+    "info": "Info"
+  },
+  "auth": {
+    "login": "Masuk",
+    "register": "Daftar",
+    "logout": "Keluar",
+    "email": "Email",
+    "password": "Kata Sandi",
+    "confirmPassword": "Konfirmasi Kata Sandi",
+    "forgotPassword": "Lupa Kata Sandi?",
+    "loginSuccess": "Login berhasil",
+    "registerSuccess": "Pendaftaran berhasil",
+    "invalidCredentials": "Email atau kata sandi salah",
+    "emailRequired": "Email diperlukan",
+    "passwordRequired": "Kata sandi diperlukan",
+    "invalidEmail": "Masukkan email yang valid"
+  },
+  "home": {
+    "title": "NeruShort",
+    "pasteUrl": "Tempel URL video di sini",
+    "supportedPlatforms": "Platform yang Didukung",
+    "recentDownloads": "Unduhan Terbaru",
+    "noRecentDownloads": "Tidak ada unduhan terbaru"
+  },
+  "download": {
+    "title": "Unduh",
+    "downloading": "Mengunduh...",
+    "completed": "Unduhan selesai",
+    "failed": "Unduhan gagal",
+    "cancelled": "Unduhan dibatalkan",
+    "queue": "Antrian Unduhan",
+    "progress": "Progres",
+    "speed": "Kecepatan",
+    "timeRemaining": "Waktu tersisa",
+    "selectQuality": "Pilih Kualitas",
+    "removeWatermark": "Hapus Watermark",
+    "hdQuality": "Kualitas HD"
+  },
+  "edit": {
+    "title": "Edit Video",
+    "trim": "Potong",
+    "addWatermark": "Tambah Watermark",
+    "preview": "Pratinjau",
+    "save": "Simpan Video",
+    "duration": "Durasi",
+    "startTime": "Waktu Mulai",
+    "endTime": "Waktu Selesai"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "general": "Umum",
+    "downloads": "Unduhan",
+    "privacy": "Privasi",
+    "about": "Tentang",
+    "language": "Bahasa",
+    "theme": "Tema",
+    "downloadLocation": "Lokasi Unduhan",
+    "autoCleanup": "Pembersihan Otomatis",
+    "notifications": "Notifikasi"
+  },
+  "profile": {
+    "title": "Profil",
+    "account": "Akun",
+    "subscription": "Berlangganan",
+    "usage": "Penggunaan",
+    "support": "Dukungan",
+    "upgradeNow": "Upgrade Sekarang",
+    "freePlan": "Paket Gratis",
+    "premiumPlan": "Paket Premium",
+    "downloadsRemaining": "Unduhan Tersisa",
+    "editsRemaining": "Edit Tersisa"
+  },
+  "errors": {
+    "noInternet": "Tidak ada koneksi internet",
+    "connectionTimeout": "Koneksi timeout. Silakan coba lagi",
+    "serverUnavailable": "Server sedang tidak tersedia",
+    "unsupportedUrl": "URL tidak didukung atau tidak valid",
+    "videoNotFound": "Video tidak ditemukan atau mungkin privat",
+    "downloadFailed": "Unduhan gagal. Silakan coba lagi",
+    "insufficientStorage": "Ruang penyimpanan tidak cukup",
+    "storagePermissionDenied": "Izin penyimpanan diperlukan untuk menyimpan file",
+    "trialExpired": "Periode trial telah berakhir. Upgrade ke premium",
+    "featureNotAvailable": "Fitur ini tidak tersedia di paket Anda"
+  },
+  "platforms": {
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "reddit": "Reddit"
+  }
+}
