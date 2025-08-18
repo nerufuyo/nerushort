@@ -26,12 +26,8 @@ class SupabaseService {
           logLevel: RealtimeLogLevel.info,
           timeout: Duration(seconds: 20),
         ),
-        postgrestOptions: const PostgrestClientOptions(
-          schema: 'public',
-        ),
-        storageOptions: const StorageClientOptions(
-          retryAttempts: 3,
-        ),
+        postgrestOptions: const PostgrestClientOptions(schema: 'public'),
+        storageOptions: const StorageClientOptions(retryAttempts: 3),
         debug: NeruShortConfig.enableLogging,
       );
 
@@ -39,11 +35,17 @@ class SupabaseService {
       _initialized = true;
 
       if (NeruShortConfig.enableLogging) {
-        developer.log('✅ Supabase initialized successfully', name: 'SupabaseService');
+        developer.log(
+          '✅ Supabase initialized successfully',
+          name: 'SupabaseService',
+        );
       }
     } catch (e) {
       if (NeruShortConfig.enableLogging) {
-        developer.log('❌ Supabase initialization failed: $e', name: 'SupabaseService');
+        developer.log(
+          '❌ Supabase initialization failed: $e',
+          name: 'SupabaseService',
+        );
       }
       rethrow;
     }
@@ -52,7 +54,9 @@ class SupabaseService {
   /// Get Supabase client instance
   static SupabaseClient get client {
     if (!_initialized || _client == null) {
-      throw Exception('Supabase not initialized. Call SupabaseService.initialize() first.');
+      throw Exception(
+        'Supabase not initialized. Call SupabaseService.initialize() first.',
+      );
     }
     return _client!;
   }
@@ -89,7 +93,10 @@ class SupabaseService {
       _client = null;
     } catch (e) {
       if (NeruShortConfig.enableLogging) {
-        developer.log('⚠️ Supabase dispose warning: $e', name: 'SupabaseService');
+        developer.log(
+          '⚠️ Supabase dispose warning: $e',
+          name: 'SupabaseService',
+        );
       }
     }
   }
@@ -97,14 +104,14 @@ class SupabaseService {
   /// Health check for Supabase connection
   static Future<bool> healthCheck() async {
     try {
-      await client
-          .from('health_check')
-          .select('status')
-          .limit(1);
+      await client.from('health_check').select('status').limit(1);
       return true;
     } catch (e) {
       if (NeruShortConfig.enableLogging) {
-        developer.log('🏥 Supabase health check failed: $e', name: 'SupabaseService');
+        developer.log(
+          '🏥 Supabase health check failed: $e',
+          name: 'SupabaseService',
+        );
       }
       return false;
     }

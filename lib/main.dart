@@ -8,35 +8,34 @@ import 'presentation/pages/login_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize Environment Configuration
   await EnvironmentConfig.initialize();
-  
+
   // Initialize EasyLocalization
   await EasyLocalization.ensureInitialized();
-  
+
   // Initialize Supabase with environment variables
   await Supabase.initialize(
     url: EnvironmentConfig.supabaseUrl,
     anonKey: EnvironmentConfig.supabaseAnonKey,
   );
-  
+
   // Validate configuration in debug mode
   if (EnvironmentConfig.debugMode) {
-    debugPrint('NeruShort Configuration: ${EnvironmentConfig.getConfigSummary()}');
-    
+    debugPrint(
+      'NeruShort Configuration: ${EnvironmentConfig.getConfigSummary()}',
+    );
+
     if (!EnvironmentConfig.validateConfiguration()) {
       debugPrint('WARNING: Some required environment variables are missing!');
     }
   }
-  
+
   runApp(
     ProviderScope(
       child: EasyLocalization(
-        supportedLocales: const [
-          Locale('en'),
-          Locale('id'),
-        ],
+        supportedLocales: const [Locale('en'), Locale('id')],
         path: 'assets/localization',
         fallbackLocale: const Locale('en'),
         child: const NeruShortApp(),

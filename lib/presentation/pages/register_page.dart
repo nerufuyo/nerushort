@@ -49,15 +49,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 32),
-                
+
                 // App logo placeholder
-                const Icon(
-                  Icons.video_library,
-                  size: 80,
-                  color: Colors.indigo,
-                ),
+                const Icon(Icons.video_library, size: 80, color: Colors.indigo),
                 const SizedBox(height: 16),
-                
+
                 Text(
                   'Create Account',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -67,16 +63,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                
+
                 Text(
                   'Join NeruShort and start downloading videos',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 48),
-                
+
                 // Display name field (optional)
                 TextFormField(
                   controller: _displayNameController,
@@ -87,7 +83,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Email field
                 TextFormField(
                   controller: _emailController,
@@ -101,14 +97,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     if (value == null || value.isEmpty) {
                       return context.tr('auth.emailRequired');
                     }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                    if (!RegExp(
+                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                    ).hasMatch(value)) {
                       return context.tr('auth.invalidEmail');
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Password field
                 TextFormField(
                   controller: _passwordController,
@@ -117,7 +115,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     labelText: context.tr('auth.password'),
                     prefixIcon: const Icon(Icons.lock),
                     suffixIcon: IconButton(
-                      icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off),
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                      ),
                       onPressed: () {
                         setState(() {
                           _obscurePassword = !_obscurePassword;
@@ -137,7 +139,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   },
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Confirm password field
                 TextFormField(
                   controller: _confirmPasswordController,
@@ -146,7 +148,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     labelText: context.tr('auth.confirmPassword'),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
-                      icon: Icon(_obscureConfirmPassword ? Icons.visibility : Icons.visibility_off),
+                      icon: Icon(
+                        _obscureConfirmPassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                      ),
                       onPressed: () {
                         setState(() {
                           _obscureConfirmPassword = !_obscureConfirmPassword;
@@ -166,7 +172,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   },
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Terms and conditions notice
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -176,15 +182,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ),
                   child: Text(
                     'By creating an account, you agree to our Terms of Service and Privacy Policy. Free accounts include 10 downloads and 10 edits.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[700],
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey[700]),
                     textAlign: TextAlign.center,
                   ),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Register button
                 ElevatedButton(
                   onPressed: _isLoading ? null : _handleRegister,
@@ -206,7 +209,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                         ),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Login link
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -245,13 +248,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
         confirmPassword: _confirmPasswordController.text,
-        displayName: _displayNameController.text.trim().isEmpty 
-            ? null 
+        displayName: _displayNameController.text.trim().isEmpty
+            ? null
             : _displayNameController.text.trim(),
       );
 
       if (mounted) {
-        _showSuccessSnackBar('Account created successfully! Welcome to NeruShort!');
+        _showSuccessSnackBar(
+          'Account created successfully! Welcome to NeruShort!',
+        );
         // Navigate to home page
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (context) => const HomePage()),

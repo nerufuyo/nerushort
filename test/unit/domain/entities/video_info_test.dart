@@ -50,8 +50,14 @@ void main() {
       expect(testVideoInfo.id, equals('test_video_123'));
       expect(testVideoInfo.title, equals('Test Video Title'));
       expect(testVideoInfo.platform, equals('YouTube'));
-      expect(testVideoInfo.originalUrl, equals('https://youtube.com/watch?v=test123'));
-      expect(testVideoInfo.duration, equals(const Duration(minutes: 5, seconds: 30)));
+      expect(
+        testVideoInfo.originalUrl,
+        equals('https://youtube.com/watch?v=test123'),
+      );
+      expect(
+        testVideoInfo.duration,
+        equals(const Duration(minutes: 5, seconds: 30)),
+      );
       expect(testVideoInfo.type, equals(VideoType.video));
       expect(testVideoInfo.hasWatermark, isFalse);
     });
@@ -73,16 +79,19 @@ void main() {
       final preferredQuality = testVideoInfo.getQualityByPreference('720p');
       expect(preferredQuality, isNotNull);
       expect(preferredQuality!.label, equals('720p'));
-      
+
       // Test fallback to best quality
       final nonExistentQuality = testVideoInfo.getQualityByPreference('4K');
       expect(nonExistentQuality, isNotNull);
-      expect(nonExistentQuality!.label, equals('1080p')); // Should return best quality
+      expect(
+        nonExistentQuality!.label,
+        equals('1080p'),
+      ); // Should return best quality
     });
 
     test('should check HD quality availability correctly', () {
       expect(testVideoInfo.hasHdQuality, isTrue);
-      
+
       // Test with no HD qualities
       final sdVideo = testVideoInfo.copyWith(
         availableQualities: [
@@ -113,11 +122,11 @@ void main() {
 
     test('should handle view count correctly', () {
       expect(testVideoInfo.viewCount, equals(1000000));
-      
+
       // Test different view count scenarios
       final lowViewVideo = testVideoInfo.copyWith(viewCount: 999);
       final highViewVideo = testVideoInfo.copyWith(viewCount: 1500000);
-      
+
       expect(lowViewVideo.viewCount, equals(999));
       expect(highViewVideo.viewCount, equals(1500000));
     });
@@ -169,12 +178,22 @@ void main() {
       expect(updatedVideo.viewCount, equals(2000000));
       expect(updatedVideo.hasWatermark, isTrue);
       expect(updatedVideo.id, equals(testVideoInfo.id)); // Unchanged
-      expect(updatedVideo.platform, equals(testVideoInfo.platform)); // Unchanged
+      expect(
+        updatedVideo.platform,
+        equals(testVideoInfo.platform),
+      ); // Unchanged
     });
 
     test('should handle different platforms correctly', () {
-      final platforms = ['YouTube', 'TikTok', 'Instagram', 'Reddit', 'Twitter', 'Facebook'];
-      
+      final platforms = [
+        'YouTube',
+        'TikTok',
+        'Instagram',
+        'Reddit',
+        'Twitter',
+        'Facebook',
+      ];
+
       for (final platform in platforms) {
         final platformVideo = testVideoInfo.copyWith(platform: platform);
         expect(platformVideo.platform, equals(platform));
@@ -217,7 +236,7 @@ void main() {
           platform: entry.key,
           originalUrl: entry.value,
         );
-        
+
         expect(platformVideo.platform, equals(entry.key));
         expect(platformVideo.originalUrl, equals(entry.value));
         expect(platformVideo.originalUrl, contains('https://'));
@@ -265,7 +284,7 @@ void main() {
 
     test('should handle quality selection scenarios', () {
       expect(testVideoInfo.availableQualities, isNotEmpty);
-      
+
       // Test getting best quality
       final bestQuality = testVideoInfo.bestQuality;
       expect(bestQuality, isNotNull);
@@ -273,25 +292,26 @@ void main() {
       expect(bestQuality.height, equals(1080));
 
       // Test getting lowest quality
-      final lowestQuality = testVideoInfo.availableQualities
-          .reduce((a, b) => a.height < b.height ? a : b);
+      final lowestQuality = testVideoInfo.availableQualities.reduce(
+        (a, b) => a.height < b.height ? a : b,
+      );
       expect(lowestQuality.label, equals('720p'));
       expect(lowestQuality.height, equals(720));
     });
 
     test('should handle watermark property correctly', () {
       expect(testVideoInfo.hasWatermark, isFalse);
-      
+
       final watermarkedVideo = testVideoInfo.copyWith(hasWatermark: true);
       expect(watermarkedVideo.hasWatermark, isTrue);
     });
 
     test('should support video editing based on type', () {
       expect(testVideoInfo.type.supportsEditing, isTrue);
-      
+
       final slideshow = testVideoInfo.copyWith(type: VideoType.slideshow);
       expect(slideshow.type.supportsEditing, isFalse);
-      
+
       final story = testVideoInfo.copyWith(type: VideoType.story);
       expect(story.type.supportsEditing, isFalse);
     });
@@ -324,7 +344,7 @@ void main() {
 
     test('should calculate quality score correctly', () {
       expect(testQuality.qualityScore, equals(1920 * 1080));
-      
+
       const lowerQuality = VideoQuality(
         label: '720p',
         width: 1280,
@@ -334,7 +354,7 @@ void main() {
         fileSize: 52428800,
         downloadUrl: 'https://example.com/video_720p.mp4',
       );
-      
+
       expect(lowerQuality.qualityScore, equals(1280 * 720));
       expect(testQuality.qualityScore, greaterThan(lowerQuality.qualityScore));
     });
@@ -342,7 +362,7 @@ void main() {
     test('should identify HD and Full HD correctly', () {
       expect(testQuality.isHd, isTrue);
       expect(testQuality.isFullHd, isTrue);
-      
+
       const sdQuality = VideoQuality(
         label: '480p',
         width: 640,
@@ -352,10 +372,10 @@ void main() {
         fileSize: 20971520,
         downloadUrl: 'https://example.com/video_480p.mp4',
       );
-      
+
       expect(sdQuality.isHd, isFalse);
       expect(sdQuality.isFullHd, isFalse);
-      
+
       const hdQuality = VideoQuality(
         label: '720p',
         width: 1280,
@@ -365,7 +385,7 @@ void main() {
         fileSize: 52428800,
         downloadUrl: 'https://example.com/video_720p.mp4',
       );
-      
+
       expect(hdQuality.isHd, isTrue);
       expect(hdQuality.isFullHd, isFalse);
     });
@@ -382,7 +402,7 @@ void main() {
         downloadUrl: 'https://example.com/small.mp4',
       );
       expect(smallFile.fileSizeFormatted, equals('500 B'));
-      
+
       const kbFile = VideoQuality(
         label: '360p',
         width: 640,
@@ -393,9 +413,9 @@ void main() {
         downloadUrl: 'https://example.com/kb.mp4',
       );
       expect(kbFile.fileSizeFormatted, equals('5.0 KB'));
-      
+
       expect(testQuality.fileSizeFormatted, equals('80.0 MB'));
-      
+
       const gbFile = VideoQuality(
         label: '4K',
         width: 3840,

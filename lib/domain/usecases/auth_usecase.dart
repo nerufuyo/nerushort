@@ -10,10 +10,7 @@ class AuthUseCase {
   AuthUseCase(this._userRepository);
 
   /// Login user with validation
-  Future<User> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<User> login({required String email, required String password}) async {
     // Validate input (business logic)
     if (email.isEmpty) {
       throw const ValidationError(
@@ -46,9 +43,7 @@ class AuthUseCase {
       );
 
       // Update last login time
-      return await _userRepository.updateUsage(
-        user.usage.copyWith(),
-      );
+      return await _userRepository.updateUsage(user.usage.copyWith());
     } catch (e) {
       if (e is AppError) rethrow;
       throw UnknownError(

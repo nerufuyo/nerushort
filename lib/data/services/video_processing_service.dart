@@ -5,7 +5,8 @@ import '../../core/errors/app_error.dart';
 /// Service for advanced video processing features
 /// Following SRP - handles watermark removal and quality enhancement
 class VideoProcessingService {
-  final Map<String, StreamController<VideoProcessingProgress>> _processingControllers = {};
+  final Map<String, StreamController<VideoProcessingProgress>>
+  _processingControllers = {};
   final Map<String, VideoProcessingProgress> _activeProcessing = {};
 
   /// Remove watermark from downloaded video
@@ -32,33 +33,38 @@ class VideoProcessingService {
 
     try {
       // Simulate watermark removal process
-      await _performWatermarkRemoval(id, inputPath, outputPath, progressController);
-      
+      await _performWatermarkRemoval(
+        id,
+        inputPath,
+        outputPath,
+        progressController,
+      );
+
       final completedProgress = _activeProcessing[id]!.copyWith(
         status: ProcessingStatus.completed,
         progress: 1.0,
         completedAt: DateTime.now(),
       );
-      
+
       progressController.add(completedProgress);
       progressController.close();
-      
+
       _processingControllers.remove(id);
       _activeProcessing.remove(id);
-      
+
       return outputPath;
     } catch (e) {
       final failedProgress = _activeProcessing[id]!.copyWith(
         status: ProcessingStatus.failed,
         errorMessage: e.toString(),
       );
-      
+
       progressController.add(failedProgress);
       progressController.close();
-      
+
       _processingControllers.remove(id);
       _activeProcessing.remove(id);
-      
+
       throw VideoError(
         message: 'Watermark removal failed: ${e.toString()}',
         code: 'WATERMARK_REMOVAL_FAILED',
@@ -90,33 +96,39 @@ class VideoProcessingService {
 
     try {
       // Simulate quality enhancement process
-      await _performQualityEnhancement(id, inputPath, outputPath, targetQuality, progressController);
-      
+      await _performQualityEnhancement(
+        id,
+        inputPath,
+        outputPath,
+        targetQuality,
+        progressController,
+      );
+
       final completedProgress = _activeProcessing[id]!.copyWith(
         status: ProcessingStatus.completed,
         progress: 1.0,
         completedAt: DateTime.now(),
       );
-      
+
       progressController.add(completedProgress);
       progressController.close();
-      
+
       _processingControllers.remove(id);
       _activeProcessing.remove(id);
-      
+
       return outputPath;
     } catch (e) {
       final failedProgress = _activeProcessing[id]!.copyWith(
         status: ProcessingStatus.failed,
         errorMessage: e.toString(),
       );
-      
+
       progressController.add(failedProgress);
       progressController.close();
-      
+
       _processingControllers.remove(id);
       _activeProcessing.remove(id);
-      
+
       throw VideoError(
         message: 'Quality enhancement failed: ${e.toString()}',
         code: 'QUALITY_ENHANCEMENT_FAILED',
@@ -136,7 +148,7 @@ class VideoProcessingService {
     }
 
     final progress = _activeProcessing[processingId]!;
-    if (progress.status == ProcessingStatus.completed || 
+    if (progress.status == ProcessingStatus.completed ||
         progress.status == ProcessingStatus.failed) {
       return false;
     }
@@ -181,16 +193,16 @@ class VideoProcessingService {
       }
 
       await Future.delayed(const Duration(seconds: 2));
-      
+
       final progress = (i + 1) / steps.length;
       final currentStep = steps[i];
-      
+
       final updatedProgress = _activeProcessing[id]!.copyWith(
         status: ProcessingStatus.processing,
         progress: progress,
         currentStep: currentStep,
       );
-      
+
       _activeProcessing[id] = updatedProgress;
       controller.add(updatedProgress);
     }
@@ -221,16 +233,16 @@ class VideoProcessingService {
       }
 
       await Future.delayed(const Duration(seconds: 3));
-      
+
       final progress = (i + 1) / steps.length;
       final currentStep = steps[i];
-      
+
       final updatedProgress = _activeProcessing[id]!.copyWith(
         status: ProcessingStatus.processing,
         progress: progress,
         currentStep: currentStep,
       );
-      
+
       _activeProcessing[id] = updatedProgress;
       controller.add(updatedProgress);
     }
@@ -299,7 +311,8 @@ class VideoProcessingProgress {
 
   /// Check if processing is active
   bool get isActive {
-    return status == ProcessingStatus.processing || status == ProcessingStatus.starting;
+    return status == ProcessingStatus.processing ||
+        status == ProcessingStatus.starting;
   }
 
   /// Check if processing completed successfully
@@ -313,13 +326,7 @@ class VideoProcessingProgress {
 }
 
 /// Processing status enumeration
-enum ProcessingStatus {
-  starting,
-  processing,
-  completed,
-  failed,
-  cancelled,
-}
+enum ProcessingStatus { starting, processing, completed, failed, cancelled }
 
 /// Extension for ProcessingStatus
 extension ProcessingStatusExtension on ProcessingStatus {
@@ -339,6 +346,7 @@ extension ProcessingStatusExtension on ProcessingStatus {
   }
 
   bool get isActive {
-    return this == ProcessingStatus.processing || this == ProcessingStatus.starting;
+    return this == ProcessingStatus.processing ||
+        this == ProcessingStatus.starting;
   }
 }

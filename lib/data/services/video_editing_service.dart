@@ -5,7 +5,8 @@ import '../../core/errors/app_error.dart';
 /// Service for video editing and trimming operations
 /// Following SRP - handles video trimming and editing features
 class VideoEditingService {
-  final Map<String, StreamController<VideoEditingProgress>> _editingControllers = {};
+  final Map<String, StreamController<VideoEditingProgress>>
+  _editingControllers = {};
   final Map<String, VideoEditingProgress> _activeEditing = {};
 
   VideoEditingService();
@@ -33,7 +34,8 @@ class VideoEditingService {
 
     if (endTime > videoInfo.duration) {
       throw ValidationError(
-        message: 'End time cannot exceed video duration (${videoInfo.duration.inSeconds}s)',
+        message:
+            'End time cannot exceed video duration (${videoInfo.duration.inSeconds}s)',
         code: 'TRIM_EXCEEDS_DURATION',
         field: 'endTime',
       );
@@ -65,33 +67,40 @@ class VideoEditingService {
 
     try {
       // Perform trimming operation
-      await _performVideoTrimming(id, inputPath, outputPath, startTime, endTime, progressController);
-      
+      await _performVideoTrimming(
+        id,
+        inputPath,
+        outputPath,
+        startTime,
+        endTime,
+        progressController,
+      );
+
       final completedProgress = _activeEditing[id]!.copyWith(
         status: EditingStatus.completed,
         progress: 1.0,
         completedAt: DateTime.now(),
       );
-      
+
       progressController.add(completedProgress);
       progressController.close();
-      
+
       _editingControllers.remove(id);
       _activeEditing.remove(id);
-      
+
       return outputPath;
     } catch (e) {
       final failedProgress = _activeEditing[id]!.copyWith(
         status: EditingStatus.failed,
         errorMessage: e.toString(),
       );
-      
+
       progressController.add(failedProgress);
       progressController.close();
-      
+
       _editingControllers.remove(id);
       _activeEditing.remove(id);
-      
+
       throw VideoError(
         message: 'Video trimming failed: ${e.toString()}',
         code: 'TRIMMING_FAILED',
@@ -126,33 +135,41 @@ class VideoEditingService {
 
     try {
       // Perform watermark addition
-      await _performWatermarkOverlay(id, inputPath, outputPath, watermarkText, position, style, progressController);
-      
+      await _performWatermarkOverlay(
+        id,
+        inputPath,
+        outputPath,
+        watermarkText,
+        position,
+        style,
+        progressController,
+      );
+
       final completedProgress = _activeEditing[id]!.copyWith(
         status: EditingStatus.completed,
         progress: 1.0,
         completedAt: DateTime.now(),
       );
-      
+
       progressController.add(completedProgress);
       progressController.close();
-      
+
       _editingControllers.remove(id);
       _activeEditing.remove(id);
-      
+
       return outputPath;
     } catch (e) {
       final failedProgress = _activeEditing[id]!.copyWith(
         status: EditingStatus.failed,
         errorMessage: e.toString(),
       );
-      
+
       progressController.add(failedProgress);
       progressController.close();
-      
+
       _editingControllers.remove(id);
       _activeEditing.remove(id);
-      
+
       throw VideoError(
         message: 'Watermark overlay failed: ${e.toString()}',
         code: 'WATERMARK_OVERLAY_FAILED',
@@ -185,33 +202,39 @@ class VideoEditingService {
 
     try {
       // Perform frame extraction
-      await _performFrameExtraction(id, inputPath, outputPath, timestamp, progressController);
-      
+      await _performFrameExtraction(
+        id,
+        inputPath,
+        outputPath,
+        timestamp,
+        progressController,
+      );
+
       final completedProgress = _activeEditing[id]!.copyWith(
         status: EditingStatus.completed,
         progress: 1.0,
         completedAt: DateTime.now(),
       );
-      
+
       progressController.add(completedProgress);
       progressController.close();
-      
+
       _editingControllers.remove(id);
       _activeEditing.remove(id);
-      
+
       return outputPath;
     } catch (e) {
       final failedProgress = _activeEditing[id]!.copyWith(
         status: EditingStatus.failed,
         errorMessage: e.toString(),
       );
-      
+
       progressController.add(failedProgress);
       progressController.close();
-      
+
       _editingControllers.remove(id);
       _activeEditing.remove(id);
-      
+
       throw VideoError(
         message: 'Frame extraction failed: ${e.toString()}',
         code: 'FRAME_EXTRACTION_FAILED',
@@ -231,7 +254,7 @@ class VideoEditingService {
     }
 
     final progress = _activeEditing[editingId]!;
-    if (progress.status == EditingStatus.completed || 
+    if (progress.status == EditingStatus.completed ||
         progress.status == EditingStatus.failed) {
       return false;
     }
@@ -277,16 +300,16 @@ class VideoEditingService {
       }
 
       await Future.delayed(const Duration(seconds: 2));
-      
+
       final progress = (i + 1) / steps.length;
       final currentStep = steps[i];
-      
+
       final updatedProgress = _activeEditing[id]!.copyWith(
         status: EditingStatus.processing,
         progress: progress,
         currentStep: currentStep,
       );
-      
+
       _activeEditing[id] = updatedProgress;
       controller.add(updatedProgress);
     }
@@ -317,16 +340,16 @@ class VideoEditingService {
       }
 
       await Future.delayed(const Duration(seconds: 2));
-      
+
       final progress = (i + 1) / steps.length;
       final currentStep = steps[i];
-      
+
       final updatedProgress = _activeEditing[id]!.copyWith(
         status: EditingStatus.processing,
         progress: progress,
         currentStep: currentStep,
       );
-      
+
       _activeEditing[id] = updatedProgress;
       controller.add(updatedProgress);
     }
@@ -353,16 +376,16 @@ class VideoEditingService {
       }
 
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       final progress = (i + 1) / steps.length;
       final currentStep = steps[i];
-      
+
       final updatedProgress = _activeEditing[id]!.copyWith(
         status: EditingStatus.processing,
         progress: progress,
         currentStep: currentStep,
       );
-      
+
       _activeEditing[id] = updatedProgress;
       controller.add(updatedProgress);
     }
@@ -443,7 +466,8 @@ class VideoEditingProgress {
 
   /// Check if editing is active
   bool get isActive {
-    return status == EditingStatus.processing || status == EditingStatus.starting;
+    return status == EditingStatus.processing ||
+        status == EditingStatus.starting;
   }
 
   /// Check if editing completed successfully
@@ -454,7 +478,9 @@ class VideoEditingProgress {
 
   /// Get trim duration (if trimming operation)
   Duration? get trimDuration {
-    if (operation == EditingOperation.trimming && startTime != null && endTime != null) {
+    if (operation == EditingOperation.trimming &&
+        startTime != null &&
+        endTime != null) {
       return endTime! - startTime!;
     }
     return null;
@@ -462,29 +488,13 @@ class VideoEditingProgress {
 }
 
 /// Editing operation types
-enum EditingOperation {
-  trimming,
-  watermarking,
-  frameExtraction,
-}
+enum EditingOperation { trimming, watermarking, frameExtraction }
 
 /// Editing status enumeration
-enum EditingStatus {
-  starting,
-  processing,
-  completed,
-  failed,
-  cancelled,
-}
+enum EditingStatus { starting, processing, completed, failed, cancelled }
 
 /// Watermark position options
-enum WatermarkPosition {
-  topLeft,
-  topRight,
-  bottomLeft,
-  bottomRight,
-  center,
-}
+enum WatermarkPosition { topLeft, topRight, bottomLeft, bottomRight, center }
 
 /// Watermark style configuration
 class WatermarkStyle {

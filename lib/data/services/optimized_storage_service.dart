@@ -9,14 +9,15 @@ import '../../domain/entities/video_info.dart';
 /// Optimized storage service for efficient file and database management
 /// Features: Automatic cleanup, storage monitoring, database optimization
 class OptimizedStorageService {
-  static final OptimizedStorageService _instance = OptimizedStorageService._internal();
+  static final OptimizedStorageService _instance =
+      OptimizedStorageService._internal();
   factory OptimizedStorageService() => _instance;
   OptimizedStorageService._internal();
 
   Database? _database;
   String? _downloadsDirectory;
   String? _cacheDirectory;
-  
+
   // Storage limits
   static const int maxStorageSize = 5 * 1024 * 1024 * 1024; // 5GB
   static const int maxCacheSize = 500 * 1024 * 1024; // 500MB
@@ -35,11 +36,11 @@ class OptimizedStorageService {
     final appDir = await getApplicationDocumentsDirectory();
     _downloadsDirectory = path.join(appDir.path, 'downloads');
     _cacheDirectory = path.join(appDir.path, 'cache');
-    
+
     // Create directories if they don't exist
     await Directory(_downloadsDirectory!).create(recursive: true);
     await Directory(_cacheDirectory!).create(recursive: true);
-    
+
     print('Storage directories initialized:');
     print('Downloads: $_downloadsDirectory');
     print('Cache: $_cacheDirectory');
@@ -49,7 +50,7 @@ class OptimizedStorageService {
   Future<void> _initializeDatabase() async {
     final dbPath = await getDatabasesPath();
     final dbFile = path.join(dbPath, 'nerushort_optimized.db');
-    
+
     _database = await openDatabase(
       dbFile,
       version: 2,
@@ -57,7 +58,7 @@ class OptimizedStorageService {
       onUpgrade: _upgradeDatabase,
       onConfigure: _configureDatabase,
     );
-    
+
     print('Database initialized at: $dbFile');
   }
 
@@ -65,12 +66,12 @@ class OptimizedStorageService {
   Future<void> _configureDatabase(Database db) async {
     // Enable WAL mode for better concurrency
     await db.execute('PRAGMA journal_mode=WAL;');
-    
+
     // Optimize for performance
     await db.execute('PRAGMA synchronous=NORMAL;');
     await db.execute('PRAGMA cache_size=10000;');
     await db.execute('PRAGMA temp_store=MEMORY;');
-    
+
     // Enable foreign keys
     await db.execute('PRAGMA foreign_keys=ON;');
   }
@@ -105,8 +106,12 @@ class OptimizedStorageService {
 
     // Create indexes for optimal query performance
     await db.execute('CREATE INDEX idx_downloads_status ON downloads(status);');
-    await db.execute('CREATE INDEX idx_downloads_created_at ON downloads(created_at);');
-    await db.execute('CREATE INDEX idx_downloads_completed_at ON downloads(completed_at);');
+    await db.execute(
+      'CREATE INDEX idx_downloads_created_at ON downloads(created_at);',
+    );
+    await db.execute(
+      'CREATE INDEX idx_downloads_completed_at ON downloads(completed_at);',
+    );
 
     // File tracking table for cleanup management
     await db.execute('''
@@ -120,8 +125,12 @@ class OptimizedStorageService {
       );
     ''');
 
-    await db.execute('CREATE INDEX idx_file_tracking_last_accessed ON file_tracking(last_accessed);');
-    await db.execute('CREATE INDEX idx_file_tracking_file_type ON file_tracking(file_type);');
+    await db.execute(
+      'CREATE INDEX idx_file_tracking_last_accessed ON file_tracking(last_accessed);',
+    );
+    await db.execute(
+      'CREATE INDEX idx_file_tracking_file_type ON file_tracking(file_type);',
+    );
 
     // Storage statistics table
     await db.execute('''
@@ -137,33 +146,44 @@ class OptimizedStorageService {
   }
 
   /// Upgrade database schema
-  Future<void> _upgradeDatabase(Database db, int oldVersion, int newVersion) async {
+  Future<void> _upgradeDatabase(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
     if (oldVersion < 2) {
       // Add new columns for optimization
-      await db.execute('ALTER TABLE downloads ADD COLUMN download_speed REAL DEFAULT 0.0;');
+      await db.execute(
+        'ALTER TABLE downloads ADD COLUMN download_speed REAL DEFAULT 0.0;',
+      );
       await db.execute('ALTER TABLE downloads ADD COLUMN started_at INTEGER;');
-      await db.execute('ALTER TABLE downloads ADD COLUMN completed_at INTEGER;');
+      await db.execute(
+        'ALTER TABLE downloads ADD COLUMN completed_at INTEGER;',
+      );
     }
   }
 
   /// Get optimized file path for download
-  Future<String> getOptimizedDownloadPath(VideoInfo videoInfo, String quality) async {
+  Future<String> getOptimizedDownloadPath(
+    VideoInfo videoInfo,
+    String quality,
+  ) async {
     final sanitizedTitle = _sanitizeFileName(videoInfo.title);
     final extension = _getFileExtension(quality);
     final fileName = '${sanitizedTitle}_${quality}$extension';
-    
+
     // Organize files by date for better management
     final now = DateTime.now();
     final dateFolder = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final downloadFolder = path.join(_downloadsDirectory!, dateFolder);
-    
+
     await Directory(downloadFolder).create(recursive: true);
-    
+
     final filePath = path.join(downloadFolder, fileName);
-    
+
     // Track file in database
     await _trackFile(filePath, 0, 'download');
-    
+
     return filePath;
   }
 
@@ -172,42 +192,45 @@ class OptimizedStorageService {
     final hash = _generateFileHash(url);
     final extension = type == 'thumbnail' ? '.jpg' : '.cache';
     final fileName = '$hash$extension';
-    
+
     final filePath = path.join(_cacheDirectory!, fileName);
-    
+
     // Track cache file
     await _trackFile(filePath, 0, type);
-    
+
     return filePath;
   }
 
   /// Track file for cleanup management
-  Future<void> _trackFile(String filePath, int fileSize, String fileType) async {
+  Future<void> _trackFile(
+    String filePath,
+    int fileSize,
+    String fileType,
+  ) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    
-    await _database?.insert(
-      'file_tracking',
-      {
-        'file_path': filePath,
-        'file_size': fileSize,
-        'created_at': now,
-        'last_accessed': now,
-        'access_count': 1,
-        'file_type': fileType,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+
+    await _database?.insert('file_tracking', {
+      'file_path': filePath,
+      'file_size': fileSize,
+      'created_at': now,
+      'last_accessed': now,
+      'access_count': 1,
+      'file_type': fileType,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// Update file access for LRU tracking
   Future<void> updateFileAccess(String filePath) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    
-    await _database?.execute('''
+
+    await _database?.execute(
+      '''
       UPDATE file_tracking 
       SET last_accessed = ?, access_count = access_count + 1 
       WHERE file_path = ?
-    ''', [now, filePath]);
+    ''',
+      [now, filePath],
+    );
   }
 
   /// Save download item to database with optimization
@@ -243,11 +266,14 @@ class OptimizedStorageService {
 
     // Update file tracking with actual size
     if (item.totalBytes > 0) {
-      await _database?.execute('''
+      await _database?.execute(
+        '''
         UPDATE file_tracking 
         SET file_size = ? 
         WHERE file_path = ?
-      ''', [item.totalBytes, item.downloadPath]);
+      ''',
+        [item.totalBytes, item.downloadPath],
+      );
     }
   }
 
@@ -324,10 +350,12 @@ class OptimizedStorageService {
       downloadSpeed: (map['download_speed'] ?? 0.0).toDouble(),
       timeRemaining: null, // Calculate dynamically if needed
       createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at']),
-      startedAt: map['started_at'] != null ? 
-          DateTime.fromMillisecondsSinceEpoch(map['started_at']) : null,
-      completedAt: map['completed_at'] != null ? 
-          DateTime.fromMillisecondsSinceEpoch(map['completed_at']) : null,
+      startedAt: map['started_at'] != null
+          ? DateTime.fromMillisecondsSinceEpoch(map['started_at'])
+          : null,
+      completedAt: map['completed_at'] != null
+          ? DateTime.fromMillisecondsSinceEpoch(map['completed_at'])
+          : null,
       errorMessage: map['error_message'],
       removeWatermark: (map['remove_watermark'] ?? 0) == 1,
       options: DownloadOptions.defaultOptions(),
@@ -337,21 +365,29 @@ class OptimizedStorageService {
   /// Parse download status from string
   DownloadStatus _parseDownloadStatus(String status) {
     switch (status) {
-      case 'pending': return DownloadStatus.pending;
-      case 'downloading': return DownloadStatus.downloading;
-      case 'paused': return DownloadStatus.paused;
-      case 'completed': return DownloadStatus.completed;
-      case 'failed': return DownloadStatus.failed;
-      case 'cancelled': return DownloadStatus.cancelled;
-      default: return DownloadStatus.pending;
+      case 'pending':
+        return DownloadStatus.pending;
+      case 'downloading':
+        return DownloadStatus.downloading;
+      case 'paused':
+        return DownloadStatus.paused;
+      case 'completed':
+        return DownloadStatus.completed;
+      case 'failed':
+        return DownloadStatus.failed;
+      case 'cancelled':
+        return DownloadStatus.cancelled;
+      default:
+        return DownloadStatus.pending;
     }
   }
 
   /// Perform initial cleanup on startup
   Future<void> _performInitialCleanup() async {
     final stats = await getStorageStats();
-    final usagePercentage = (stats['total_size'] / maxStorageSize * 100).round();
-    
+    final usagePercentage = (stats['total_size'] / maxStorageSize * 100)
+        .round();
+
     if (usagePercentage >= cleanupThreshold) {
       print('Storage usage at $usagePercentage%, performing cleanup...');
       await performCleanup();
@@ -370,17 +406,21 @@ class OptimizedStorageService {
     // 1. Clean up old cache files (LRU)
     final cacheCleanup = await _cleanupCacheFiles();
     stats['cache_cleared'] = cacheCleanup['deleted_files'] ?? 0;
-    stats['freed_space'] = (stats['freed_space'] ?? 0) + (cacheCleanup['freed_space'] ?? 0);
+    stats['freed_space'] =
+        (stats['freed_space'] ?? 0) + (cacheCleanup['freed_space'] ?? 0);
 
     // 2. Remove old completed downloads
     final downloadsCleanup = await _cleanupOldDownloads();
     stats['old_downloads_removed'] = downloadsCleanup['deleted_files'] ?? 0;
-    stats['freed_space'] = (stats['freed_space'] ?? 0) + (downloadsCleanup['freed_space'] ?? 0);
+    stats['freed_space'] =
+        (stats['freed_space'] ?? 0) + (downloadsCleanup['freed_space'] ?? 0);
 
     // 3. Clean up orphaned files
     final orphanCleanup = await _cleanupOrphanedFiles();
-    stats['deleted_files'] = (stats['deleted_files'] ?? 0) + (orphanCleanup['deleted_files'] ?? 0);
-    stats['freed_space'] = (stats['freed_space'] ?? 0) + (orphanCleanup['freed_space'] ?? 0);
+    stats['deleted_files'] =
+        (stats['deleted_files'] ?? 0) + (orphanCleanup['deleted_files'] ?? 0);
+    stats['freed_space'] =
+        (stats['freed_space'] ?? 0) + (orphanCleanup['freed_space'] ?? 0);
 
     // 4. Optimize database
     await _optimizeDatabase();
@@ -388,8 +428,10 @@ class OptimizedStorageService {
     // Record cleanup stats
     await _recordCleanupStats(stats);
 
-    print('Cleanup completed: ${stats['freed_space']} bytes freed, ${stats['deleted_files']} files removed');
-    
+    print(
+      'Cleanup completed: ${stats['freed_space']} bytes freed, ${stats['deleted_files']} files removed',
+    );
+
     return stats;
   }
 
@@ -415,13 +457,13 @@ class OptimizedStorageService {
     if (currentCacheSize > maxCacheSize) {
       final targetSize = (maxCacheSize * 0.8).round(); // Clean to 80% of limit
       int currentSize = currentCacheSize;
-      
+
       for (final fileData in cacheFiles ?? []) {
         if (currentSize <= targetSize) break;
-        
+
         final filePath = fileData['file_path'] as String;
         final fileSize = fileData['file_size'] as int;
-        
+
         try {
           final file = File(filePath);
           if (await file.exists()) {
@@ -430,7 +472,7 @@ class OptimizedStorageService {
             freedSpace += fileSize;
             deletedFiles++;
           }
-          
+
           // Remove from tracking
           await _database?.delete(
             'file_tracking',
@@ -463,7 +505,7 @@ class OptimizedStorageService {
     for (final download in oldDownloads ?? []) {
       final filePath = download['download_path'] as String;
       final fileSize = download['file_size'] as int;
-      
+
       try {
         final file = File(filePath);
         if (await file.exists()) {
@@ -471,14 +513,14 @@ class OptimizedStorageService {
           freedSpace += fileSize;
           deletedFiles++;
         }
-        
+
         // Remove from downloads table
         await _database?.delete(
           'downloads',
           where: 'id = ?',
           whereArgs: [download['id']],
         );
-        
+
         // Remove from file tracking
         await _database?.delete(
           'file_tracking',
@@ -508,7 +550,7 @@ class OptimizedStorageService {
             where: 'file_path = ?',
             whereArgs: [entity.path],
           );
-          
+
           if (isTracked?.isEmpty ?? true) {
             try {
               final stat = await entity.stat();
@@ -531,10 +573,10 @@ class OptimizedStorageService {
     try {
       // Vacuum database to reclaim space
       await _database?.execute('VACUUM;');
-      
+
       // Analyze for query optimization
       await _database?.execute('ANALYZE;');
-      
+
       print('Database optimization completed');
     } catch (e) {
       print('Error optimizing database: $e');
@@ -545,19 +587,15 @@ class OptimizedStorageService {
   Future<void> _recordCleanupStats(Map<String, int> stats) async {
     final today = DateTime.now().toIso8601String().split('T')[0];
     final storageStats = await getStorageStats();
-    
-    await _database?.insert(
-      'storage_stats',
-      {
-        'date': today,
-        'total_size': storageStats['total_size'],
-        'downloads_size': storageStats['downloads_size'],
-        'cache_size': storageStats['cache_size'],
-        'files_count': storageStats['files_count'],
-        'cleanup_performed': 1,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+
+    await _database?.insert('storage_stats', {
+      'date': today,
+      'total_size': storageStats['total_size'],
+      'downloads_size': storageStats['downloads_size'],
+      'cache_size': storageStats['cache_size'],
+      'files_count': storageStats['files_count'],
+      'cleanup_performed': 1,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// Get comprehensive storage statistics
@@ -648,33 +686,33 @@ class OptimizedStorageService {
       if (downloads?.isNotEmpty ?? false) {
         final download = downloads!.first;
         final filePath = download['download_path'] as String;
-        
+
         // Delete file
         final file = File(filePath);
         if (await file.exists()) {
           await file.delete();
         }
-        
+
         // Remove from database
         await _database?.delete(
           'downloads',
           where: 'id = ?',
           whereArgs: [downloadId],
         );
-        
+
         // Remove from file tracking
         await _database?.delete(
           'file_tracking',
           where: 'file_path = ?',
           whereArgs: [filePath],
         );
-        
+
         return true;
       }
     } catch (e) {
       print('Error deleting download $downloadId: $e');
     }
-    
+
     return false;
   }
 
@@ -683,10 +721,10 @@ class OptimizedStorageService {
     final stats = await getStorageStats();
     final usagePercentage = stats['usage_percentage'] as int;
     final cacheUsagePercentage = stats['cache_usage_percentage'] as int;
-    
+
     // Calculate health score
     int score = 100;
-    
+
     // Deduct points for high usage
     if (usagePercentage > 90) {
       score -= 30;
@@ -695,14 +733,14 @@ class OptimizedStorageService {
     } else if (usagePercentage > 50) {
       score -= 5;
     }
-    
+
     // Deduct points for high cache usage
     if (cacheUsagePercentage > 90) {
       score -= 20;
     } else if (cacheUsagePercentage > 70) {
       score -= 10;
     }
-    
+
     // Check for orphaned files
     final orphanedCount = await _countOrphanedFiles();
     if (orphanedCount > 10) {
@@ -710,14 +748,14 @@ class OptimizedStorageService {
     } else if (orphanedCount > 5) {
       score -= 5;
     }
-    
+
     return max(0, score);
   }
 
   /// Count orphaned files
   Future<int> _countOrphanedFiles() async {
     int count = 0;
-    
+
     final downloadsDir = Directory(_downloadsDirectory!);
     if (await downloadsDir.exists()) {
       await for (final entity in downloadsDir.list(recursive: true)) {
@@ -727,14 +765,14 @@ class OptimizedStorageService {
             where: 'file_path = ?',
             whereArgs: [entity.path],
           );
-          
+
           if (isTracked?.isEmpty ?? true) {
             count++;
           }
         }
       }
     }
-    
+
     return count;
   }
 

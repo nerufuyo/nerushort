@@ -5,7 +5,8 @@ import '../utils/log_service.dart';
 /// Production configuration service for environment management
 /// Handles different configurations for development, staging, and production
 class ProductionConfigService {
-  static final ProductionConfigService _instance = ProductionConfigService._internal();
+  static final ProductionConfigService _instance =
+      ProductionConfigService._internal();
   factory ProductionConfigService() => _instance;
   ProductionConfigService._internal();
 
@@ -26,7 +27,10 @@ class ProductionConfigService {
     // Load environment-specific configuration
     await _loadConfiguration();
 
-    LogService.info('Production config initialized for: ${_currentEnvironment.name}', tag: 'ProductionConfig');
+    LogService.info(
+      'Production config initialized for: ${_currentEnvironment.name}',
+      tag: 'ProductionConfig',
+    );
   }
 
   /// Load configuration from environment files
@@ -34,7 +38,7 @@ class ProductionConfigService {
     try {
       // Load base configuration
       await dotenv.load(fileName: '.env');
-      
+
       // Load environment-specific overrides
       String envFile;
       switch (_currentEnvironment) {
@@ -52,16 +56,22 @@ class ProductionConfigService {
       try {
         await dotenv.load(fileName: envFile);
       } catch (e) {
-        LogService.warning('Could not load $envFile, using default .env', tag: 'ProductionConfig');
+        LogService.warning(
+          'Could not load $envFile, using default .env',
+          tag: 'ProductionConfig',
+        );
       }
 
       _config = Map.from(dotenv.env);
-      
+
       // Apply environment-specific defaults
       _applyEnvironmentDefaults();
-      
     } catch (e) {
-      LogService.error('Error loading configuration', tag: 'ProductionConfig', error: e);
+      LogService.error(
+        'Error loading configuration',
+        tag: 'ProductionConfig',
+        error: e,
+      );
       _config = _getDefaultConfiguration();
     }
   }
@@ -75,14 +85,14 @@ class ProductionConfigService {
         _config['ADS_ENABLED'] ??= 'false';
         _config['LOG_LEVEL'] ??= 'debug';
         break;
-        
+
       case AppEnvironment.staging:
         _config['ANALYTICS_ENABLED'] ??= 'true';
         _config['CRASH_REPORTING_ENABLED'] ??= 'true';
         _config['ADS_ENABLED'] ??= 'false';
         _config['LOG_LEVEL'] ??= 'info';
         break;
-        
+
       case AppEnvironment.production:
         _config['ANALYTICS_ENABLED'] ??= 'true';
         _config['CRASH_REPORTING_ENABLED'] ??= 'true';
@@ -100,10 +110,17 @@ class ProductionConfigService {
       'BUNDLE_ID': 'com.nerustudio.nerushort',
       'SUPABASE_URL': 'https://your-project.supabase.co',
       'SUPABASE_ANON_KEY': 'your-anon-key-here',
-      'ANALYTICS_ENABLED': _currentEnvironment == AppEnvironment.production ? 'true' : 'false',
-      'CRASH_REPORTING_ENABLED': _currentEnvironment == AppEnvironment.production ? 'true' : 'false',
-      'ADS_ENABLED': _currentEnvironment == AppEnvironment.production ? 'true' : 'false',
-      'LOG_LEVEL': _currentEnvironment == AppEnvironment.development ? 'debug' : 'error',
+      'ANALYTICS_ENABLED': _currentEnvironment == AppEnvironment.production
+          ? 'true'
+          : 'false',
+      'CRASH_REPORTING_ENABLED':
+          _currentEnvironment == AppEnvironment.production ? 'true' : 'false',
+      'ADS_ENABLED': _currentEnvironment == AppEnvironment.production
+          ? 'true'
+          : 'false',
+      'LOG_LEVEL': _currentEnvironment == AppEnvironment.development
+          ? 'debug'
+          : 'error',
       'MAX_DOWNLOAD_CONCURRENT': '3',
       'MAX_STORAGE_SIZE_MB': '5000',
       'CACHE_SIZE_MB': '500',
@@ -135,22 +152,33 @@ class ProductionConfigService {
   String get firebaseAppId => _config['FIREBASE_APP_ID'] ?? '';
 
   // Feature flags
-  bool get analyticsEnabled => _getBoolValue('ANALYTICS_ENABLED', defaultValue: isProduction);
-  bool get crashReportingEnabled => _getBoolValue('CRASH_REPORTING_ENABLED', defaultValue: isProduction);
-  bool get adsEnabled => _getBoolValue('ADS_ENABLED', defaultValue: isProduction);
-  bool get performanceMonitoringEnabled => _getBoolValue('PERFORMANCE_MONITORING_ENABLED', defaultValue: !isDevelopment);
+  bool get analyticsEnabled =>
+      _getBoolValue('ANALYTICS_ENABLED', defaultValue: isProduction);
+  bool get crashReportingEnabled =>
+      _getBoolValue('CRASH_REPORTING_ENABLED', defaultValue: isProduction);
+  bool get adsEnabled =>
+      _getBoolValue('ADS_ENABLED', defaultValue: isProduction);
+  bool get performanceMonitoringEnabled => _getBoolValue(
+    'PERFORMANCE_MONITORING_ENABLED',
+    defaultValue: !isDevelopment,
+  );
 
   // AdMob configuration
   String get adMobAppId => _config['ADMOB_APP_ID'] ?? '';
   String get adMobBannerAdUnitId => _config['ADMOB_BANNER_AD_UNIT_ID'] ?? '';
-  String get adMobInterstitialAdUnitId => _config['ADMOB_INTERSTITIAL_AD_UNIT_ID'] ?? '';
-  String get adMobRewardedAdUnitId => _config['ADMOB_REWARDED_AD_UNIT_ID'] ?? '';
+  String get adMobInterstitialAdUnitId =>
+      _config['ADMOB_INTERSTITIAL_AD_UNIT_ID'] ?? '';
+  String get adMobRewardedAdUnitId =>
+      _config['ADMOB_REWARDED_AD_UNIT_ID'] ?? '';
 
   // App configuration
-  int get maxConcurrentDownloads => _getIntValue('MAX_DOWNLOAD_CONCURRENT', defaultValue: 3);
-  int get maxStorageSizeMB => _getIntValue('MAX_STORAGE_SIZE_MB', defaultValue: 5000);
+  int get maxConcurrentDownloads =>
+      _getIntValue('MAX_DOWNLOAD_CONCURRENT', defaultValue: 3);
+  int get maxStorageSizeMB =>
+      _getIntValue('MAX_STORAGE_SIZE_MB', defaultValue: 5000);
   int get cacheSizeMB => _getIntValue('CACHE_SIZE_MB', defaultValue: 500);
-  int get apiTimeoutSeconds => _getIntValue('API_TIMEOUT_SECONDS', defaultValue: 30);
+  int get apiTimeoutSeconds =>
+      _getIntValue('API_TIMEOUT_SECONDS', defaultValue: 30);
   int get retryAttempts => _getIntValue('RETRY_ATTEMPTS', defaultValue: 3);
 
   // Logging configuration
@@ -158,9 +186,11 @@ class ProductionConfigService {
   bool get debugLoggingEnabled => logLevel == 'debug' || isDevelopment;
 
   // Premium configuration
-  int get freeDownloadLimit => _getIntValue('FREE_DOWNLOAD_LIMIT', defaultValue: 10);
+  int get freeDownloadLimit =>
+      _getIntValue('FREE_DOWNLOAD_LIMIT', defaultValue: 10);
   int get freeEditLimit => _getIntValue('FREE_EDIT_LIMIT', defaultValue: 5);
-  String get subscriptionProductId => _config['SUBSCRIPTION_PRODUCT_ID'] ?? 'premium_monthly';
+  String get subscriptionProductId =>
+      _config['SUBSCRIPTION_PRODUCT_ID'] ?? 'premium_monthly';
 
   // API endpoints
   String get youtubeApiEndpoint => _config['YOUTUBE_API_ENDPOINT'] ?? '';
@@ -169,8 +199,10 @@ class ProductionConfigService {
 
   // Security configuration
   String get encryptionKey => _config['ENCRYPTION_KEY'] ?? '';
-  bool get certificatePinningEnabled => _getBoolValue('CERTIFICATE_PINNING_ENABLED', defaultValue: isProduction);
-  bool get obfuscationEnabled => _getBoolValue('OBFUSCATION_ENABLED', defaultValue: isProduction);
+  bool get certificatePinningEnabled =>
+      _getBoolValue('CERTIFICATE_PINNING_ENABLED', defaultValue: isProduction);
+  bool get obfuscationEnabled =>
+      _getBoolValue('OBFUSCATION_ENABLED', defaultValue: isProduction);
 
   // Helper methods
   bool _getBoolValue(String key, {required bool defaultValue}) {
@@ -190,13 +222,16 @@ class ProductionConfigService {
 
   /// Check if a feature is enabled
   bool isFeatureEnabled(String featureName) {
-    return _getBoolValue('FEATURE_${featureName.toUpperCase()}_ENABLED', defaultValue: false);
+    return _getBoolValue(
+      'FEATURE_${featureName.toUpperCase()}_ENABLED',
+      defaultValue: false,
+    );
   }
 
   /// Get all configuration for debugging (excluding sensitive data)
   Map<String, String> getDebugConfiguration() {
     final debugConfig = Map<String, String>.from(_config);
-    
+
     // Remove sensitive keys
     final sensitiveKeys = [
       'SUPABASE_SERVICE_KEY',
@@ -204,13 +239,13 @@ class ProductionConfigService {
       'ENCRYPTION_KEY',
       'ADMOB_APP_ID',
     ];
-    
+
     for (final key in sensitiveKeys) {
       if (debugConfig.containsKey(key)) {
         debugConfig[key] = '***HIDDEN***';
       }
     }
-    
+
     return debugConfig;
   }
 
@@ -222,10 +257,10 @@ class ProductionConfigService {
   /// Validate required configuration
   List<String> validateConfiguration() {
     final errors = <String>[];
-    
+
     // Required fields for all environments
     final requiredFields = ['APP_NAME', 'APP_VERSION', 'BUNDLE_ID'];
-    
+
     // Required fields for production
     if (isProduction) {
       requiredFields.addAll([
@@ -271,11 +306,7 @@ class ProductionConfigService {
 }
 
 /// Application environment enumeration
-enum AppEnvironment {
-  development,
-  staging,
-  production,
-}
+enum AppEnvironment { development, staging, production }
 
 /// Extension for AppEnvironment
 extension AppEnvironmentExtension on AppEnvironment {

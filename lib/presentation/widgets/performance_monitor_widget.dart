@@ -19,7 +19,8 @@ class PerformanceMonitorWidget extends StatefulWidget {
   });
 
   @override
-  State<PerformanceMonitorWidget> createState() => _PerformanceMonitorWidgetState();
+  State<PerformanceMonitorWidget> createState() =>
+      _PerformanceMonitorWidgetState();
 }
 
 class _PerformanceMonitorWidgetState extends State<PerformanceMonitorWidget> {
@@ -30,7 +31,7 @@ class _PerformanceMonitorWidgetState extends State<PerformanceMonitorWidget> {
   @override
   void initState() {
     super.initState();
-    
+
     // Only show in debug mode unless explicitly enabled for production
     if (kDebugMode || widget.showInProduction) {
       _startMonitoring();
@@ -73,21 +74,13 @@ class _PerformanceMonitorWidgetState extends State<PerformanceMonitorWidget> {
     return Stack(
       children: [
         widget.child,
-        
+
         // Performance overlay
         if (_isVisible)
-          Positioned(
-            top: 50,
-            right: 10,
-            child: _buildPerformanceOverlay(),
-          ),
-        
+          Positioned(top: 50, right: 10, child: _buildPerformanceOverlay()),
+
         // Toggle button
-        Positioned(
-          top: 50,
-          left: 10,
-          child: _buildToggleButton(),
-        ),
+        Positioned(top: 50, left: 10, child: _buildToggleButton()),
       ],
     );
   }
@@ -134,16 +127,32 @@ class _PerformanceMonitorWidgetState extends State<PerformanceMonitorWidget> {
             ),
           ),
           const SizedBox(height: 8),
-          
-          _buildMetricRow('FPS', '${_metrics.fps.toStringAsFixed(1)}', _getFpsColor()),
+
+          _buildMetricRow(
+            'FPS',
+            '${_metrics.fps.toStringAsFixed(1)}',
+            _getFpsColor(),
+          ),
           _buildMetricRow('Memory', _metrics.memoryUsage, _getMemoryColor()),
-          _buildMetricRow('CPU', '${_metrics.cpuUsage.toStringAsFixed(1)}%', _getCpuColor()),
-          _buildMetricRow('Build Time', '${_metrics.buildTime.toStringAsFixed(1)}ms', _getBuildTimeColor()),
-          _buildMetricRow('Frame Time', '${_metrics.frameTime.toStringAsFixed(1)}ms', _getFrameTimeColor()),
-          
+          _buildMetricRow(
+            'CPU',
+            '${_metrics.cpuUsage.toStringAsFixed(1)}%',
+            _getCpuColor(),
+          ),
+          _buildMetricRow(
+            'Build Time',
+            '${_metrics.buildTime.toStringAsFixed(1)}ms',
+            _getBuildTimeColor(),
+          ),
+          _buildMetricRow(
+            'Frame Time',
+            '${_metrics.frameTime.toStringAsFixed(1)}ms',
+            _getFrameTimeColor(),
+          ),
+
           const SizedBox(height: 4),
           _buildNetworkSection(),
-          
+
           const SizedBox(height: 4),
           _buildStorageSection(),
         ],
@@ -163,7 +172,11 @@ class _PerformanceMonitorWidgetState extends State<PerformanceMonitorWidget> {
           ),
           Text(
             value,
-            style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),
@@ -176,9 +189,17 @@ class _PerformanceMonitorWidgetState extends State<PerformanceMonitorWidget> {
       children: [
         const Text(
           'Network',
-          style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        _buildMetricRow('Downloads', '${_metrics.activeDownloads}', Colors.blue),
+        _buildMetricRow(
+          'Downloads',
+          '${_metrics.activeDownloads}',
+          Colors.blue,
+        ),
         _buildMetricRow('Speed', _metrics.downloadSpeed, Colors.green),
       ],
     );
@@ -190,7 +211,11 @@ class _PerformanceMonitorWidgetState extends State<PerformanceMonitorWidget> {
       children: [
         const Text(
           'Storage',
-          style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         _buildMetricRow('Used', _metrics.storageUsed, _getStorageColor()),
         _buildMetricRow('Cache', _metrics.cacheSize, Colors.orange),
@@ -268,7 +293,7 @@ class PerformanceMetrics {
   Future<void> _updateFps() async {
     final now = DateTime.now();
     final deltaTime = now.difference(_lastUpdate).inMilliseconds;
-    
+
     if (deltaTime > 0) {
       fps = 1000.0 / deltaTime;
       _lastUpdate = now;
@@ -282,7 +307,7 @@ class PerformanceMetrics {
       final info = await ProcessInfo.currentRss;
       final memoryMB = info / (1024 * 1024);
       memoryUsage = '${memoryMB.toStringAsFixed(1)} MB';
-      
+
       // Estimate percentage (assuming 1GB available for app)
       memoryUsagePercentage = (memoryMB / 1024 * 100).clamp(0, 100);
     } catch (e) {
@@ -295,12 +320,15 @@ class PerformanceMetrics {
   Future<void> _updateCpuUsage() async {
     try {
       // Simplified CPU usage estimation based on frame processing time
-      final avgFrameTime = _frameTimes.isNotEmpty 
-          ? _frameTimes.reduce((a, b) => a + b) / _frameTimes.length 
+      final avgFrameTime = _frameTimes.isNotEmpty
+          ? _frameTimes.reduce((a, b) => a + b) / _frameTimes.length
           : 0.0;
-      
+
       // Estimate CPU usage based on frame processing efficiency
-      cpuUsage = (avgFrameTime / 16.67 * 100).clamp(0, 100); // 16.67ms = 60fps target
+      cpuUsage = (avgFrameTime / 16.67 * 100).clamp(
+        0,
+        100,
+      ); // 16.67ms = 60fps target
     } catch (e) {
       cpuUsage = 0.0;
     }
@@ -324,13 +352,13 @@ class PerformanceMetrics {
   /// Update frame processing metrics
   void _updateFrameMetrics() {
     final now = DateTime.now().microsecondsSinceEpoch / 1000.0;
-    
+
     // Track frame times (keep last 60 frames)
     _frameTimes.add(now);
     if (_frameTimes.length > 60) {
       _frameTimes.removeAt(0);
     }
-    
+
     // Calculate average frame time
     if (_frameTimes.length > 1) {
       final deltas = <double>[];
@@ -339,7 +367,7 @@ class PerformanceMetrics {
       }
       frameTime = deltas.reduce((a, b) => a + b) / deltas.length;
     }
-    
+
     // Build time estimation (simplified)
     buildTime = frameTime * 0.6; // Assume 60% of frame time is build
   }
@@ -350,7 +378,7 @@ class PerformanceMetrics {
     if (_buildTimes.length > 60) {
       _buildTimes.removeAt(0);
     }
-    
+
     if (_buildTimes.isNotEmpty) {
       buildTime = _buildTimes.reduce((a, b) => a + b) / _buildTimes.length;
     }
@@ -379,10 +407,10 @@ class PerformanceMetrics {
 
   /// Check if performance is healthy
   bool get isHealthy {
-    return fps >= 50 && 
-           memoryUsagePercentage < 80 && 
-           cpuUsage < 70 && 
-           frameTime < 20;
+    return fps >= 50 &&
+        memoryUsagePercentage < 80 &&
+        cpuUsage < 70 &&
+        frameTime < 20;
   }
 
   /// Get performance grade (A-F)
@@ -397,27 +425,39 @@ class PerformanceMetrics {
 
   double _calculatePerformanceScore() {
     double score = 100.0;
-    
+
     // FPS score (30% weight)
-    if (fps < 30) score -= 30;
-    else if (fps < 45) score -= 15;
-    else if (fps < 55) score -= 5;
-    
+    if (fps < 30)
+      score -= 30;
+    else if (fps < 45)
+      score -= 15;
+    else if (fps < 55)
+      score -= 5;
+
     // Memory score (25% weight)
-    if (memoryUsagePercentage > 90) score -= 25;
-    else if (memoryUsagePercentage > 80) score -= 15;
-    else if (memoryUsagePercentage > 70) score -= 10;
-    
+    if (memoryUsagePercentage > 90)
+      score -= 25;
+    else if (memoryUsagePercentage > 80)
+      score -= 15;
+    else if (memoryUsagePercentage > 70)
+      score -= 10;
+
     // CPU score (25% weight)
-    if (cpuUsage > 90) score -= 25;
-    else if (cpuUsage > 80) score -= 15;
-    else if (cpuUsage > 70) score -= 10;
-    
+    if (cpuUsage > 90)
+      score -= 25;
+    else if (cpuUsage > 80)
+      score -= 15;
+    else if (cpuUsage > 70)
+      score -= 10;
+
     // Frame time score (20% weight)
-    if (frameTime > 33) score -= 20;
-    else if (frameTime > 20) score -= 10;
-    else if (frameTime > 16) score -= 5;
-    
+    if (frameTime > 33)
+      score -= 20;
+    else if (frameTime > 20)
+      score -= 10;
+    else if (frameTime > 16)
+      score -= 5;
+
     return score.clamp(0, 100);
   }
 }
@@ -438,21 +478,23 @@ class PerformanceTrackedWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!kDebugMode) return child;
-    
+
     final stopwatch = Stopwatch()..start();
-    
+
     return Builder(
       builder: (context) {
         // Schedule build time recording after frame
         WidgetsBinding.instance.addPostFrameCallback((_) {
           stopwatch.stop();
           metrics?.recordBuildTime(stopwatch.elapsedMicroseconds / 1000.0);
-          
+
           if (kDebugMode && stopwatch.elapsedMilliseconds > 50) {
-            debugPrint('PERFORMANCE WARNING: $widgetName took ${stopwatch.elapsedMilliseconds}ms to build');
+            debugPrint(
+              'PERFORMANCE WARNING: $widgetName took ${stopwatch.elapsedMilliseconds}ms to build',
+            );
           }
         });
-        
+
         return child;
       },
     );
@@ -467,53 +509,62 @@ class PerformanceUtils {
     Future<T> Function() function,
   ) async {
     final stopwatch = Stopwatch()..start();
-    
+
     try {
       final result = await function();
       stopwatch.stop();
-      
+
       if (kDebugMode) {
-        debugPrint('PERFORMANCE: $operation took ${stopwatch.elapsedMilliseconds}ms');
-        
+        debugPrint(
+          'PERFORMANCE: $operation took ${stopwatch.elapsedMilliseconds}ms',
+        );
+
         if (stopwatch.elapsedMilliseconds > 1000) {
-          debugPrint('PERFORMANCE WARNING: $operation is slow (${stopwatch.elapsedMilliseconds}ms)');
+          debugPrint(
+            'PERFORMANCE WARNING: $operation is slow (${stopwatch.elapsedMilliseconds}ms)',
+          );
         }
       }
-      
+
       return result;
     } catch (e) {
       stopwatch.stop();
       if (kDebugMode) {
-        debugPrint('PERFORMANCE ERROR: $operation failed after ${stopwatch.elapsedMilliseconds}ms - $e');
+        debugPrint(
+          'PERFORMANCE ERROR: $operation failed after ${stopwatch.elapsedMilliseconds}ms - $e',
+        );
       }
       rethrow;
     }
   }
 
   /// Measure synchronous function execution time
-  static T measureSync<T>(
-    String operation,
-    T Function() function,
-  ) {
+  static T measureSync<T>(String operation, T Function() function) {
     final stopwatch = Stopwatch()..start();
-    
+
     try {
       final result = function();
       stopwatch.stop();
-      
+
       if (kDebugMode) {
-        debugPrint('PERFORMANCE: $operation took ${stopwatch.elapsedMicroseconds / 1000}ms');
-        
+        debugPrint(
+          'PERFORMANCE: $operation took ${stopwatch.elapsedMicroseconds / 1000}ms',
+        );
+
         if (stopwatch.elapsedMilliseconds > 100) {
-          debugPrint('PERFORMANCE WARNING: $operation is slow (${stopwatch.elapsedMilliseconds}ms)');
+          debugPrint(
+            'PERFORMANCE WARNING: $operation is slow (${stopwatch.elapsedMilliseconds}ms)',
+          );
         }
       }
-      
+
       return result;
     } catch (e) {
       stopwatch.stop();
       if (kDebugMode) {
-        debugPrint('PERFORMANCE ERROR: $operation failed after ${stopwatch.elapsedMilliseconds}ms - $e');
+        debugPrint(
+          'PERFORMANCE ERROR: $operation failed after ${stopwatch.elapsedMilliseconds}ms - $e',
+        );
       }
       rethrow;
     }

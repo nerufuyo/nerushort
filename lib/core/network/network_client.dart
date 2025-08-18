@@ -31,17 +31,19 @@ class NetworkClient {
   /// Setup interceptors for logging and error handling
   void _setupInterceptors() {
     if (NeruShortConfig.enableNetworkLogging) {
-      _dio.interceptors.add(LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        error: true,
-        logPrint: (object) {
-          if (NeruShortConfig.enableLogging) {
-            // Use debugPrint instead of print for production
-            debugPrint('[NETWORK] $object');
-          }
-        },
-      ));
+      _dio.interceptors.add(
+        LogInterceptor(
+          requestBody: true,
+          responseBody: true,
+          error: true,
+          logPrint: (object) {
+            if (NeruShortConfig.enableLogging) {
+              // Use debugPrint instead of print for production
+              debugPrint('[NETWORK] $object');
+            }
+          },
+        ),
+      );
     }
 
     // Error interceptor
@@ -49,11 +51,13 @@ class NetworkClient {
       InterceptorsWrapper(
         onError: (error, handler) {
           final appError = _handleDioError(error);
-          handler.reject(DioException(
-            requestOptions: error.requestOptions,
-            error: appError,
-            type: error.type,
-          ));
+          handler.reject(
+            DioException(
+              requestOptions: error.requestOptions,
+              error: appError,
+              type: error.type,
+            ),
+          );
         },
       ),
     );
@@ -69,13 +73,13 @@ class NetworkClient {
           message: ErrorMessages.connectionTimeout,
           code: 'TIMEOUT',
         );
-      
+
       case DioExceptionType.connectionError:
         return const NetworkError(
           message: ErrorMessages.noInternet,
           code: 'CONNECTION_ERROR',
         );
-      
+
       case DioExceptionType.badResponse:
         final statusCode = error.response?.statusCode ?? 0;
         return ServerError(
@@ -84,13 +88,13 @@ class NetworkClient {
           code: 'HTTP_$statusCode',
           data: error.response?.data,
         );
-      
+
       case DioExceptionType.cancel:
         return const NetworkError(
           message: 'Request was cancelled',
           code: 'CANCELLED',
         );
-      
+
       default:
         return UnknownError(
           message: error.message ?? 'Unknown network error',

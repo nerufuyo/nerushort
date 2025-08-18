@@ -56,12 +56,7 @@ class AdReward {
 }
 
 /// Ad reward types enumeration
-enum AdRewardType {
-  downloadQuota,
-  editQuota,
-  premiumFeature,
-  coins,
-}
+enum AdRewardType { downloadQuota, editQuota, premiumFeature, coins }
 
 /// Extension to convert AdRewardType to string
 extension AdRewardTypeExtension on AdRewardType {

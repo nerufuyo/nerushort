@@ -24,13 +24,13 @@ Future<void> main() async {
   // Initialize Firebase if enabled
   if (configService.crashReportingEnabled || configService.analyticsEnabled) {
     await Firebase.initializeApp();
-    
+
     // Setup crash reporting
     if (configService.crashReportingEnabled) {
       FlutterError.onError = (errorDetails) {
         FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
       };
-      
+
       // Pass all uncaught asynchronous errors to Crashlytics
       PlatformDispatcher.instance.onError = (error, stack) {
         FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
@@ -54,15 +54,12 @@ Future<void> main() async {
 
   // Log app startup
   final startupStopwatch = Stopwatch()..start();
-  
+
   // Run the app with error handling
   runApp(
     ProviderScope(
       child: EasyLocalization(
-        supportedLocales: const [
-          Locale('en', 'US'),
-          Locale('id', 'ID'),
-        ],
+        supportedLocales: const [Locale('en', 'US'), Locale('id', 'ID')],
         path: 'assets/localization',
         fallbackLocale: const Locale('en', 'US'),
         child: ProductionReadyApp(
@@ -92,9 +89,8 @@ class ProductionReadyApp extends ConsumerStatefulWidget {
   ConsumerState<ProductionReadyApp> createState() => _ProductionReadyAppState();
 }
 
-class _ProductionReadyAppState extends ConsumerState<ProductionReadyApp> 
+class _ProductionReadyAppState extends ConsumerState<ProductionReadyApp>
     with WidgetsBindingObserver {
-  
   late final DateTime _appStartTime;
   DateTime? _backgroundTime;
 
@@ -103,7 +99,7 @@ class _ProductionReadyAppState extends ConsumerState<ProductionReadyApp>
     super.initState();
     _appStartTime = DateTime.now();
     WidgetsBinding.instance.addObserver(this);
-    
+
     // Log app startup after first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _logAppStartup();
@@ -120,7 +116,7 @@ class _ProductionReadyAppState extends ConsumerState<ProductionReadyApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    
+
     switch (state) {
       case AppLifecycleState.resumed:
         _handleAppResumed();
@@ -141,26 +137,32 @@ class _ProductionReadyAppState extends ConsumerState<ProductionReadyApp>
   }
 
   void _handleAppResumed() {
-    widget.analyticsService.logEvent(AnalyticsEvents.appResumed, parameters: {
-      'session_duration_before_background': _backgroundTime != null
-          ? DateTime.now().difference(_backgroundTime!).inSeconds
-          : 0,
-    });
+    widget.analyticsService.logEvent(
+      AnalyticsEvents.appResumed,
+      parameters: {
+        'session_duration_before_background': _backgroundTime != null
+            ? DateTime.now().difference(_backgroundTime!).inSeconds
+            : 0,
+      },
+    );
     _backgroundTime = null;
   }
 
   void _handleAppPaused() {
     _backgroundTime = DateTime.now();
     final sessionDuration = DateTime.now().difference(_appStartTime).inSeconds;
-    
-    widget.analyticsService.logEvent(AnalyticsEvents.appBackgrounded, parameters: {
-      'session_duration_seconds': sessionDuration,
-    });
+
+    widget.analyticsService.logEvent(
+      AnalyticsEvents.appBackgrounded,
+      parameters: {'session_duration_seconds': sessionDuration},
+    );
   }
 
   void _handleAppDetached() {
-    final totalSessionDuration = DateTime.now().difference(_appStartTime).inSeconds;
-    
+    final totalSessionDuration = DateTime.now()
+        .difference(_appStartTime)
+        .inSeconds;
+
     widget.analyticsService.logUserEngagement(
       sessionDurationSeconds: totalSessionDuration,
       downloadsThisSession: 0, // TODO: Get from download service
@@ -169,9 +171,12 @@ class _ProductionReadyAppState extends ConsumerState<ProductionReadyApp>
   }
 
   void _logAppStartup() {
-    final startupType = widget.startupTime < 1000 ? 'hot' : 
-                       widget.startupTime < 3000 ? 'warm' : 'cold';
-    
+    final startupType = widget.startupTime < 1000
+        ? 'hot'
+        : widget.startupTime < 3000
+        ? 'warm'
+        : 'cold';
+
     widget.analyticsService.logAppStartup(
       startupTimeMs: widget.startupTime,
       startupType: startupType,
@@ -197,7 +202,7 @@ class _ProductionReadyAppState extends ConsumerState<ProductionReadyApp>
     );
 
     // Add performance monitoring in debug/development mode
-    if (widget.configService.isDevelopment || 
+    if (widget.configService.isDevelopment ||
         widget.configService.performanceMonitoringEnabled) {
       app = PerformanceMonitorWidget(
         showInProduction: widget.configService.performanceMonitoringEnabled,
@@ -217,7 +222,7 @@ class ProductionErrorHandler {
     FlutterError.onError = (FlutterErrorDetails details) {
       // Log to analytics
       analyticsService.recordFlutterError(details);
-      
+
       // Log to console in debug mode
       if (kDebugMode) {
         FlutterError.presentError(details);
@@ -235,7 +240,7 @@ class ProductionErrorHandler {
         },
         fatal: true,
       );
-      
+
       return true;
     };
   }
@@ -268,7 +273,7 @@ class ProductionInitializer {
     ProductionConfigService configService,
   ) async {
     final errors = configService.validateConfiguration();
-    
+
     if (errors.isNotEmpty) {
       print('Production validation failed:');
       for (final error in errors) {
@@ -303,13 +308,18 @@ class ProductionInitializer {
     ProductionErrorHandler.initialize(analyticsService);
 
     // Log initialization success
-    analyticsService.logEvent('production_services_initialized', parameters: {
-      'environment': configService.currentEnvironment.name,
-      'analytics_enabled': configService.analyticsEnabled,
-      'crash_reporting_enabled': configService.crashReportingEnabled,
-      'ads_enabled': configService.adsEnabled,
-    });
+    analyticsService.logEvent(
+      'production_services_initialized',
+      parameters: {
+        'environment': configService.currentEnvironment.name,
+        'analytics_enabled': configService.analyticsEnabled,
+        'crash_reporting_enabled': configService.crashReportingEnabled,
+        'ads_enabled': configService.adsEnabled,
+      },
+    );
 
-    print('Production services initialized for ${configService.currentEnvironment.name}');
+    print(
+      'Production services initialized for ${configService.currentEnvironment.name}',
+    );
   }
 }

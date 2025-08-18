@@ -33,14 +33,16 @@ class VideoDownloadService {
     _activeDownloads[id] = downloadItem;
 
     // Start async download
-    _performDownload(downloadItem).then((_) {
-      _downloadControllers.remove(id);
-      _activeDownloads.remove(id);
-    }).catchError((error) {
-      controller.addError(error);
-      _downloadControllers.remove(id);
-      _activeDownloads.remove(id);
-    });
+    _performDownload(downloadItem)
+        .then((_) {
+          _downloadControllers.remove(id);
+          _activeDownloads.remove(id);
+        })
+        .catchError((error) {
+          controller.addError(error);
+          _downloadControllers.remove(id);
+          _activeDownloads.remove(id);
+        });
 
     return controller.stream;
   }
@@ -57,9 +59,7 @@ class VideoDownloadService {
     }
 
     // Update status to cancelled
-    final cancelledItem = item.copyWith(
-      status: DownloadStatus.cancelled,
-    );
+    final cancelledItem = item.copyWith(status: DownloadStatus.cancelled);
 
     _downloadControllers[downloadId]?.add(cancelledItem);
     _downloadControllers[downloadId]?.close();
@@ -100,10 +100,12 @@ class VideoDownloadService {
         }
 
         await Future.delayed(const Duration(milliseconds: 50));
-        
+
         final progress = i / 100.0;
         final downloadedBytes = (currentItem.totalBytes * progress).round();
-        final speed = i > 0 ? downloadedBytes / (i * 0.05) : 0.0; // bytes per second
+        final speed = i > 0
+            ? downloadedBytes / (i * 0.05)
+            : 0.0; // bytes per second
 
         currentItem = currentItem.copyWith(
           progress: progress,
@@ -116,9 +118,7 @@ class VideoDownloadService {
 
       // Update status to processing if watermark removal is needed
       if (item.removeWatermark) {
-        currentItem = currentItem.copyWith(
-          status: DownloadStatus.processing,
-        );
+        currentItem = currentItem.copyWith(status: DownloadStatus.processing);
         controller.add(currentItem);
 
         // Simulate processing time
@@ -133,7 +133,6 @@ class VideoDownloadService {
       );
       controller.add(completedItem);
       controller.close();
-
     } catch (e) {
       final failedItem = item.copyWith(
         status: DownloadStatus.failed,

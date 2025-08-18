@@ -24,8 +24,10 @@ class PaymentService {
   static const String coinsLargeId = 'coins_500';
 
   // Stream controllers for purchase events
-  final StreamController<PurchaseResult> _purchaseController = StreamController<PurchaseResult>.broadcast();
-  final StreamController<List<Subscription>> _subscriptionsController = StreamController<List<Subscription>>.broadcast();
+  final StreamController<PurchaseResult> _purchaseController =
+      StreamController<PurchaseResult>.broadcast();
+  final StreamController<List<Subscription>> _subscriptionsController =
+      StreamController<List<Subscription>>.broadcast();
 
   // Current subscription state
   Subscription? _currentSubscription;
@@ -39,7 +41,8 @@ class PaymentService {
 
   // Stream getters
   Stream<PurchaseResult> get purchaseResults => _purchaseController.stream;
-  Stream<List<Subscription>> get subscriptions => _subscriptionsController.stream;
+  Stream<List<Subscription>> get subscriptions =>
+      _subscriptionsController.stream;
 
   /// Initialize payment service
   Future<void> initialize() async {
@@ -62,7 +65,7 @@ class PaymentService {
     try {
       // Simulate loading user purchases from backend
       // In real implementation, this would query the backend for user's purchases
-      
+
       // Mock data for development
       if (EnvironmentConfig.isDevelopment) {
         _ownedProducts = [];
@@ -97,16 +100,17 @@ class PaymentService {
         // Simulate successful purchase in development
         final subscription = _createMockSubscription(productId);
         _currentSubscription = subscription;
-        
+
         final result = PurchaseResult.success(
           productId: productId,
-          transactionId: 'mock_transaction_${DateTime.now().millisecondsSinceEpoch}',
+          transactionId:
+              'mock_transaction_${DateTime.now().millisecondsSinceEpoch}',
           purchaseDate: DateTime.now(),
         );
-        
+
         _purchaseController.add(result);
         _subscriptionsController.add([subscription]);
-        
+
         return result;
       }
 
@@ -131,13 +135,14 @@ class PaymentService {
       if (EnvironmentConfig.isDevelopment) {
         // Simulate successful purchase in development
         _ownedProducts.add(productId);
-        
+
         final result = PurchaseResult.success(
           productId: productId,
-          transactionId: 'mock_transaction_${DateTime.now().millisecondsSinceEpoch}',
+          transactionId:
+              'mock_transaction_${DateTime.now().millisecondsSinceEpoch}',
           purchaseDate: DateTime.now(),
         );
-        
+
         _purchaseController.add(result);
         return result;
       }
@@ -156,7 +161,7 @@ class PaymentService {
     try {
       // In real implementation, this would restore purchases from the platform
       await _loadUserPurchases();
-      
+
       if (_currentSubscription != null) {
         _subscriptionsController.add([_currentSubscription!]);
       }
@@ -178,7 +183,7 @@ class PaymentService {
         status: SubscriptionStatus.cancelled,
         cancelledAt: DateTime.now(),
       );
-      
+
       _subscriptionsController.add([_currentSubscription!]);
       return true;
     } catch (e) {
@@ -222,13 +227,17 @@ class PaymentService {
     final now = DateTime.now();
     final expiryDate = _currentSubscription!.expiryDate;
     final difference = expiryDate.difference(now);
-    
+
     return difference.inDays > 0 ? difference.inDays : 0;
   }
 
   /// Helper methods
   bool _isValidSubscriptionId(String productId) {
-    return [monthlyPremiumId, yearlyPremiumId, lifetimePremiumId].contains(productId);
+    return [
+      monthlyPremiumId,
+      yearlyPremiumId,
+      lifetimePremiumId,
+    ].contains(productId);
   }
 
   bool _isValidConsumableId(String productId) {
@@ -245,7 +254,7 @@ class PaymentService {
   Subscription _createMockSubscription(String productId) {
     final now = DateTime.now();
     DateTime expiryDate;
-    
+
     switch (productId) {
       case monthlyPremiumId:
         expiryDate = now.add(const Duration(days: 30));

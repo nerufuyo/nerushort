@@ -10,7 +10,7 @@ class DownloadQueueWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final downloadQueue = ref.watch(downloadQueueProvider);
-    
+
     if (downloadQueue.isEmpty) {
       return _buildEmptyState(context);
     }
@@ -29,9 +29,9 @@ class DownloadQueueWidget extends ConsumerWidget {
               const SizedBox(width: 8),
               Text(
                 'Download Queue',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               Text(
@@ -92,10 +92,7 @@ class DownloadQueueWidget extends ConsumerWidget {
 class DownloadItemCard extends ConsumerWidget {
   final DownloadItem downloadItem;
 
-  const DownloadItemCard({
-    super.key,
-    required this.downloadItem,
-  });
+  const DownloadItemCard({super.key, required this.downloadItem});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -104,10 +101,7 @@ class DownloadItemCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: _getBorderColor(context),
-          width: 1,
-        ),
+        border: Border.all(color: _getBorderColor(context), width: 1),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -131,21 +125,21 @@ class DownloadItemCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          downloadItem.videoInfo.thumbnailUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Icon(
-                              Icons.video_library,
-                              color: Theme.of(context).primaryColor,
-                            );
-                          },
-                        ),
-                      ),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    downloadItem.videoInfo.thumbnailUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Icon(
+                        Icons.video_library,
+                        color: Theme.of(context).primaryColor,
+                      );
+                    },
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
-              
+
               // Video info
               Expanded(
                 child: Column(
@@ -173,19 +167,19 @@ class DownloadItemCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              
+
               // Action button
               _buildActionButton(context, ref),
             ],
           ),
-          
+
           const SizedBox(height: 12),
-          
+
           // Progress bar
           _buildProgressBar(context),
-          
+
           const SizedBox(height: 8),
-          
+
           // Progress details
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -221,7 +215,7 @@ class DownloadItemCard extends ConsumerWidget {
   Widget _buildStatusChip(BuildContext context) {
     Color chipColor;
     String statusText;
-    
+
     switch (downloadItem.status) {
       case DownloadStatus.pending:
         chipColor = Colors.orange;
@@ -277,7 +271,9 @@ class DownloadItemCard extends ConsumerWidget {
       case DownloadStatus.processing:
         return IconButton(
           onPressed: () {
-            ref.read(downloadQueueProvider.notifier).cancelDownload(downloadItem.id);
+            ref
+                .read(downloadQueueProvider.notifier)
+                .cancelDownload(downloadItem.id);
           },
           icon: const Icon(Icons.stop),
           tooltip: 'Cancel Download',
@@ -308,7 +304,7 @@ class DownloadItemCard extends ConsumerWidget {
 
   Widget _buildProgressBar(BuildContext context) {
     final progress = downloadItem.progress;
-    
+
     return Container(
       height: 4,
       decoration: BoxDecoration(
@@ -343,7 +339,7 @@ class DownloadItemCard extends ConsumerWidget {
 
   String _getProgressText() {
     final progress = (downloadItem.progress * 100).toInt();
-    
+
     switch (downloadItem.status) {
       case DownloadStatus.pending:
         return 'Waiting to start...';
@@ -366,7 +362,7 @@ class DownloadItemCard extends ConsumerWidget {
     if (downloadItem.downloadSpeed <= 0) {
       return '';
     }
-    
+
     final speed = downloadItem.downloadSpeed;
     if (speed < 1024) {
       return '${speed.toStringAsFixed(0)} B/s';

@@ -23,43 +23,55 @@ final videoEditingServiceProvider = Provider<VideoEditingService>((ref) {
 });
 
 /// Provider for video processing queue state
-final processingQueueProvider = StateNotifierProvider<ProcessingQueueNotifier, List<VideoProcessingProgress>>((ref) {
-  final processingService = ref.watch(videoProcessingServiceProvider);
-  return ProcessingQueueNotifier(processingService);
-});
+final processingQueueProvider =
+    StateNotifierProvider<
+      ProcessingQueueNotifier,
+      List<VideoProcessingProgress>
+    >((ref) {
+      final processingService = ref.watch(videoProcessingServiceProvider);
+      return ProcessingQueueNotifier(processingService);
+    });
 
 /// Provider for video editing queue state
-final editingQueueProvider = StateNotifierProvider<EditingQueueNotifier, List<VideoEditingProgress>>((ref) {
-  final editingService = ref.watch(videoEditingServiceProvider);
-  return EditingQueueNotifier(editingService);
-});
+final editingQueueProvider =
+    StateNotifierProvider<EditingQueueNotifier, List<VideoEditingProgress>>((
+      ref,
+    ) {
+      final editingService = ref.watch(videoEditingServiceProvider);
+      return EditingQueueNotifier(editingService);
+    });
 
 /// Provider for premium feature access state
-final premiumFeatureAccessProvider = FutureProvider.family<bool, PremiumFeature>((ref, feature) async {
-  final premiumService = ref.watch(premiumFeatureServiceProvider);
-  
-  switch (feature) {
-    case PremiumFeature.hdDownload:
-      return await premiumService.canAccessHDQuality();
-    case PremiumFeature.watermarkRemoval:
-      return await premiumService.canRemoveWatermark();
-    case PremiumFeature.videoTrimming:
-      return await premiumService.canAccessVideoTrimming();
-    case PremiumFeature.unlimitedDownloads:
-      // Check if user has premium for unlimited downloads
-      final hasAccess = await premiumService.canAccessHDQuality();
-      return hasAccess;
-  }
-});
+final premiumFeatureAccessProvider =
+    FutureProvider.family<bool, PremiumFeature>((ref, feature) async {
+      final premiumService = ref.watch(premiumFeatureServiceProvider);
+
+      switch (feature) {
+        case PremiumFeature.hdDownload:
+          return await premiumService.canAccessHDQuality();
+        case PremiumFeature.watermarkRemoval:
+          return await premiumService.canRemoveWatermark();
+        case PremiumFeature.videoTrimming:
+          return await premiumService.canAccessVideoTrimming();
+        case PremiumFeature.unlimitedDownloads:
+          // Check if user has premium for unlimited downloads
+          final hasAccess = await premiumService.canAccessHDQuality();
+          return hasAccess;
+      }
+    });
 
 /// Provider for remaining quota for features
-final featureQuotaProvider = FutureProvider.family<int, PremiumFeature>((ref, feature) async {
+final featureQuotaProvider = FutureProvider.family<int, PremiumFeature>((
+  ref,
+  feature,
+) async {
   final premiumService = ref.watch(premiumFeatureServiceProvider);
   return await premiumService.getRemainingQuota(feature);
 });
 
 /// Notifier for managing video processing queue
-class ProcessingQueueNotifier extends StateNotifier<List<VideoProcessingProgress>> {
+class ProcessingQueueNotifier
+    extends StateNotifier<List<VideoProcessingProgress>> {
   final VideoProcessingService _processingService;
 
   ProcessingQueueNotifier(this._processingService) : super([]);
@@ -78,7 +90,10 @@ class ProcessingQueueNotifier extends StateNotifier<List<VideoProcessingProgress
       );
       _refreshQueue();
     } catch (e) {
-      developer.log('Failed to start watermark removal: $e', name: 'AdvancedFeatures');
+      developer.log(
+        'Failed to start watermark removal: $e',
+        name: 'AdvancedFeatures',
+      );
     }
   }
 
@@ -96,7 +111,10 @@ class ProcessingQueueNotifier extends StateNotifier<List<VideoProcessingProgress
       );
       _refreshQueue();
     } catch (e) {
-      developer.log('Failed to start quality enhancement: $e', name: 'AdvancedFeatures');
+      developer.log(
+        'Failed to start quality enhancement: $e',
+        name: 'AdvancedFeatures',
+      );
     }
   }
 
@@ -106,7 +124,10 @@ class ProcessingQueueNotifier extends StateNotifier<List<VideoProcessingProgress
       await _processingService.cancelProcessing(processingId);
       _refreshQueue();
     } catch (e) {
-      developer.log('Failed to cancel processing: $e', name: 'AdvancedFeatures');
+      developer.log(
+        'Failed to cancel processing: $e',
+        name: 'AdvancedFeatures',
+      );
     }
   }
 
@@ -141,7 +162,10 @@ class EditingQueueNotifier extends StateNotifier<List<VideoEditingProgress>> {
       );
       _refreshQueue();
     } catch (e) {
-      developer.log('Failed to start video trimming: $e', name: 'AdvancedFeatures');
+      developer.log(
+        'Failed to start video trimming: $e',
+        name: 'AdvancedFeatures',
+      );
     }
   }
 
@@ -163,7 +187,10 @@ class EditingQueueNotifier extends StateNotifier<List<VideoEditingProgress>> {
       );
       _refreshQueue();
     } catch (e) {
-      developer.log('Failed to start watermark overlay: $e', name: 'AdvancedFeatures');
+      developer.log(
+        'Failed to start watermark overlay: $e',
+        name: 'AdvancedFeatures',
+      );
     }
   }
 
@@ -181,7 +208,10 @@ class EditingQueueNotifier extends StateNotifier<List<VideoEditingProgress>> {
       );
       _refreshQueue();
     } catch (e) {
-      developer.log('Failed to start frame extraction: $e', name: 'AdvancedFeatures');
+      developer.log(
+        'Failed to start frame extraction: $e',
+        name: 'AdvancedFeatures',
+      );
     }
   }
 

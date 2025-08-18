@@ -26,9 +26,9 @@ class Subscription {
   /// Check if subscription is currently active
   bool get isActive {
     final now = DateTime.now();
-    return status == SubscriptionStatus.active && 
-           now.isBefore(expiryDate) && 
-           now.isAfter(startDate);
+    return status == SubscriptionStatus.active &&
+        now.isBefore(expiryDate) &&
+        now.isAfter(startDate);
   }
 
   /// Check if subscription is expired
@@ -100,8 +100,8 @@ class Subscription {
       expiryDate: DateTime.parse(json['expiry_date'] as String),
       autoRenewing: json['auto_renewing'] as bool,
       purchaseDate: DateTime.parse(json['purchase_date'] as String),
-      cancelledAt: json['cancelled_at'] != null 
-          ? DateTime.parse(json['cancelled_at'] as String) 
+      cancelledAt: json['cancelled_at'] != null
+          ? DateTime.parse(json['cancelled_at'] as String)
           : null,
       cancellationReason: json['cancellation_reason'] as String?,
     );
@@ -144,13 +144,7 @@ class Subscription {
 }
 
 /// Subscription status enumeration
-enum SubscriptionStatus {
-  active,
-  cancelled,
-  expired,
-  pending,
-  failed,
-}
+enum SubscriptionStatus { active, cancelled, expired, pending, failed }
 
 /// Extension for SubscriptionStatus
 extension SubscriptionStatusExtension on SubscriptionStatus {
@@ -206,11 +200,7 @@ class SubscriptionStatusHelper {
 }
 
 /// Subscription plan types
-enum SubscriptionPlan {
-  monthly,
-  yearly,
-  lifetime,
-}
+enum SubscriptionPlan { monthly, yearly, lifetime }
 
 /// Extension for SubscriptionPlan
 extension SubscriptionPlanExtension on SubscriptionPlan {

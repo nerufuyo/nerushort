@@ -5,19 +5,19 @@ import '../../domain/entities/video_info.dart';
 abstract class VideoExtractionService {
   /// Extract video information from platform URL
   Future<VideoInfo> extractVideoInfo(String url);
-  
+
   /// Get available video qualities
   Future<List<VideoQuality>> getAvailableQualities(String videoId);
-  
+
   /// Get direct download URL for specific quality
   Future<String> getDownloadUrl(String videoId, VideoQuality quality);
-  
+
   /// Check if URL is valid for this platform
   bool isValidUrl(String url);
-  
+
   /// Extract video ID from URL
   String? extractVideoId(String url);
-  
+
   /// Get platform name
   String get platformName;
 }
@@ -30,15 +30,19 @@ class YouTubeExtractionService implements VideoExtractionService {
   @override
   bool isValidUrl(String url) {
     final patterns = [
-      RegExp(r'(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})'),
+      RegExp(
+        r'(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})',
+      ),
     ];
-    
+
     return patterns.any((pattern) => pattern.hasMatch(url));
   }
 
   @override
   String? extractVideoId(String url) {
-    final pattern = RegExp(r'(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})');
+    final pattern = RegExp(
+      r'(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})',
+    );
     final match = pattern.firstMatch(url);
     return match?.group(1);
   }
@@ -119,7 +123,7 @@ class TikTokExtractionService implements VideoExtractionService {
       RegExp(r'(?:https?:\/\/)?(?:www\.)?tiktok\.com\/@[\w.-]+\/video\/(\d+)'),
       RegExp(r'(?:https?:\/\/)?vm\.tiktok\.com\/([A-Za-z0-9]+)'),
     ];
-    
+
     return patterns.any((pattern) => pattern.hasMatch(url));
   }
 
@@ -129,7 +133,7 @@ class TikTokExtractionService implements VideoExtractionService {
       RegExp(r'tiktok\.com\/@[\w.-]+\/video\/(\d+)'),
       RegExp(r'vm\.tiktok\.com\/([A-Za-z0-9]+)'),
     ];
-    
+
     for (final pattern in patterns) {
       final match = pattern.firstMatch(url);
       if (match != null) return match.group(1);

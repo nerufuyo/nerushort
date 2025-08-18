@@ -108,7 +108,7 @@ class PurchaseResult {
       type: PurchaseResultTypeHelper.fromValue(json['type'] as String),
       productId: json['product_id'] as String?,
       transactionId: json['transaction_id'] as String?,
-      purchaseDate: json['purchase_date'] != null 
+      purchaseDate: json['purchase_date'] != null
           ? DateTime.parse(json['purchase_date'] as String)
           : null,
       errorMessage: json['error_message'] as String?,
@@ -148,13 +148,7 @@ class PurchaseResult {
 }
 
 /// Purchase result types enumeration
-enum PurchaseResultType {
-  success,
-  error,
-  cancelled,
-  pending,
-  alreadyOwned,
-}
+enum PurchaseResultType { success, error, cancelled, pending, alreadyOwned }
 
 /// Extension for PurchaseResultType
 extension PurchaseResultTypeExtension on PurchaseResultType {

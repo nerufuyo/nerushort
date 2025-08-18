@@ -49,8 +49,9 @@ class _UrlInputWidgetState extends State<UrlInputWidget> {
     try {
       final clipboardData = await Clipboard.getData(Clipboard.kTextPlain);
       final clipboardText = clipboardData?.text?.trim() ?? '';
-      
-      if (clipboardText.isNotEmpty && PlatformDetector.isValidUrl(clipboardText)) {
+
+      if (clipboardText.isNotEmpty &&
+          PlatformDetector.isValidUrl(clipboardText)) {
         if (mounted) {
           setState(() {
             _hasClipboardContent = true;
@@ -69,13 +70,17 @@ class _UrlInputWidgetState extends State<UrlInputWidget> {
 
     // Auto-detect platform
     final detectedPlatform = PlatformDetector.detectPlatform(value);
-    if (detectedPlatform != null && detectedPlatform != widget.selectedPlatform) {
+    if (detectedPlatform != null &&
+        detectedPlatform != widget.selectedPlatform) {
       widget.onPlatformDetected(detectedPlatform);
     }
 
     // Validate if platform is selected
     if (widget.selectedPlatform != null && value.isNotEmpty) {
-      final error = PlatformDetector.validatePlatformUrl(value, widget.selectedPlatform!);
+      final error = PlatformDetector.validatePlatformUrl(
+        value,
+        widget.selectedPlatform!,
+      );
       setState(() {
         _validationError = error;
       });
@@ -88,14 +93,14 @@ class _UrlInputWidgetState extends State<UrlInputWidget> {
     try {
       final clipboardData = await Clipboard.getData(Clipboard.kTextPlain);
       final clipboardText = clipboardData?.text?.trim() ?? '';
-      
+
       if (clipboardText.isNotEmpty) {
         _controller.text = clipboardText;
         _onUrlChanged(clipboardText);
-        
+
         // Check clipboard again to update button state
         _checkClipboard();
-        
+
         if (widget.onPasteFromClipboard != null) {
           widget.onPasteFromClipboard!();
         }
@@ -111,7 +116,7 @@ class _UrlInputWidgetState extends State<UrlInputWidget> {
       _validationError = null;
     });
     widget.onUrlChanged('');
-    
+
     if (widget.onClearUrl != null) {
       widget.onClearUrl!();
     }
@@ -164,21 +169,24 @@ class _UrlInputWidgetState extends State<UrlInputWidget> {
                   icon: const Icon(Icons.content_paste, size: 18),
                   label: const Text('Paste'),
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                   ),
                 ),
             ],
           ),
-          
+
           const SizedBox(height: 12),
-          
+
           // URL input field
           TextField(
             controller: _controller,
             onChanged: _onUrlChanged,
             enabled: !widget.isLoading,
             decoration: InputDecoration(
-              hintText: widget.selectedPlatform != null 
+              hintText: widget.selectedPlatform != null
                   ? 'Paste ${widget.selectedPlatform!.displayName} video URL...'
                   : 'Paste video URL from any supported platform...',
               prefixIcon: widget.selectedPlatform != null
@@ -210,25 +218,26 @@ class _UrlInputWidgetState extends State<UrlInputWidget> {
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: _validationError != null 
-                      ? Colors.red 
+                  color: _validationError != null
+                      ? Colors.red
                       : Theme.of(context).dividerColor,
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: _validationError != null 
-                      ? Colors.red 
+                  color: _validationError != null
+                      ? Colors.red
                       : Theme.of(context).dividerColor,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: _validationError != null 
-                      ? Colors.red 
-                      : widget.selectedPlatform?.color ?? Theme.of(context).primaryColor,
+                  color: _validationError != null
+                      ? Colors.red
+                      : widget.selectedPlatform?.color ??
+                            Theme.of(context).primaryColor,
                   width: 2,
                 ),
               ),
@@ -243,7 +252,7 @@ class _UrlInputWidgetState extends State<UrlInputWidget> {
             textInputAction: TextInputAction.done,
             maxLines: 2,
           ),
-          
+
           // Validation error
           if (_validationError != null) ...[
             const SizedBox(height: 8),
@@ -254,16 +263,13 @@ class _UrlInputWidgetState extends State<UrlInputWidget> {
                 Expanded(
                   child: Text(
                     _validationError!,
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.red, fontSize: 12),
                   ),
                 ),
               ],
             ),
           ],
-          
+
           // Help text
           if (_validationError == null && widget.selectedPlatform == null) ...[
             const SizedBox(height: 8),
@@ -279,7 +285,9 @@ class _UrlInputWidgetState extends State<UrlInputWidget> {
                   child: Text(
                     'Supported: YouTube, TikTok, Instagram, Reddit, Twitter/X, Facebook',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
+                      color: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                     ),
                   ),
                 ),

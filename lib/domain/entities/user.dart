@@ -110,7 +110,8 @@ class UserPreferences {
       downloadLocation: downloadLocation ?? this.downloadLocation,
       autoCleanup: autoCleanup ?? this.autoCleanup,
       defaultQuality: defaultQuality ?? this.defaultQuality,
-      removeWatermarkByDefault: removeWatermarkByDefault ?? this.removeWatermarkByDefault,
+      removeWatermarkByDefault:
+          removeWatermarkByDefault ?? this.removeWatermarkByDefault,
     );
   }
 }
@@ -139,7 +140,7 @@ class UserUsage {
       downloadsCount: 0,
       editsCount: 0,
       downloadsRemaining: 10, // AppConstants.maxTrialDownloads
-      editsRemaining: 10,     // AppConstants.maxTrialEdits
+      editsRemaining: 10, // AppConstants.maxTrialEdits
       lastResetDate: DateTime.now(),
       isTrialActive: true,
     );
@@ -152,7 +153,8 @@ class UserUsage {
   bool get canEdit => editsRemaining > 0;
 
   /// Check if trial has expired
-  bool get isTrialExpired => isTrialActive && downloadsRemaining <= 0 && editsRemaining <= 0;
+  bool get isTrialExpired =>
+      isTrialActive && downloadsRemaining <= 0 && editsRemaining <= 0;
 
   UserUsage copyWith({
     int? downloadsCount,

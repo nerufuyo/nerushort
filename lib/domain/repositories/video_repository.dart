@@ -8,7 +8,10 @@ abstract class VideoRepository {
   Future<VideoInfo> extractVideoInfo(String url);
 
   /// Get available video qualities for a video
-  Future<List<VideoQuality>> getAvailableQualities(String videoId, String platform);
+  Future<List<VideoQuality>> getAvailableQualities(
+    String videoId,
+    String platform,
+  );
 
   /// Download video with specified quality
   Future<DownloadItem> downloadVideo({

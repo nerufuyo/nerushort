@@ -37,11 +37,7 @@ class QualitySelectionWidget extends StatelessWidget {
           // Header
           Row(
             children: [
-              Icon(
-                Icons.hd,
-                color: Theme.of(context).primaryColor,
-                size: 20,
-              ),
+              Icon(Icons.hd, color: Theme.of(context).primaryColor, size: 20),
               const SizedBox(width: 8),
               Text(
                 'Select Quality',
@@ -53,9 +49,14 @@ class QualitySelectionWidget extends StatelessWidget {
               const Spacer(),
               if (selectedQuality != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                    color: Theme.of(
+                      context,
+                    ).primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -69,15 +70,15 @@ class QualitySelectionWidget extends StatelessWidget {
                 ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Quality options
           if (showDetailed)
             _buildDetailedQualityList(context)
           else
             _buildCompactQualityList(context),
-          
+
           // Quality info
           if (selectedQuality != null) ...[
             const SizedBox(height: 12),
@@ -119,7 +120,7 @@ class QualitySelectionWidget extends StatelessWidget {
         itemBuilder: (context, index) {
           final quality = availableQualities[index];
           final isSelected = selectedQuality == quality;
-          
+
           return GestureDetector(
             onTap: () => onQualitySelected(quality),
             child: Container(
@@ -127,13 +128,13 @@ class QualitySelectionWidget extends StatelessWidget {
               margin: const EdgeInsets.only(right: 12),
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isSelected 
+                color: isSelected
                     ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
                     : Theme.of(context).scaffoldBackgroundColor,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: isSelected 
-                      ? Theme.of(context).primaryColor 
+                  color: isSelected
+                      ? Theme.of(context).primaryColor
                       : Theme.of(context).dividerColor,
                   width: isSelected ? 2 : 1,
                 ),
@@ -145,9 +146,7 @@ class QualitySelectionWidget extends StatelessWidget {
                     quality.label,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: isSelected 
-                          ? Theme.of(context).primaryColor 
-                          : null,
+                      color: isSelected ? Theme.of(context).primaryColor : null,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -179,7 +178,7 @@ class QualitySelectionWidget extends StatelessWidget {
     return Column(
       children: availableQualities.map((quality) {
         final isSelected = selectedQuality == quality;
-        
+
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
           child: RadioListTile<VideoQuality>(
@@ -202,8 +201,12 @@ class QualitySelectionWidget extends StatelessWidget {
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${quality.width}x${quality.height} • ${quality.format.toUpperCase()}'),
-                Text('Size: ${quality.fileSizeFormatted} • Bitrate: ${quality.bitrate} kbps'),
+                Text(
+                  '${quality.width}x${quality.height} • ${quality.format.toUpperCase()}',
+                ),
+                Text(
+                  'Size: ${quality.fileSizeFormatted} • Bitrate: ${quality.bitrate} kbps',
+                ),
               ],
             ),
             controlAffinity: ListTileControlAffinity.trailing,
@@ -212,13 +215,13 @@ class QualitySelectionWidget extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
               side: BorderSide(
-                color: isSelected 
-                    ? Theme.of(context).primaryColor 
+                color: isSelected
+                    ? Theme.of(context).primaryColor
                     : Theme.of(context).dividerColor.withValues(alpha: 0.3),
                 width: isSelected ? 2 : 1,
               ),
             ),
-            tileColor: isSelected 
+            tileColor: isSelected
                 ? Theme.of(context).primaryColor.withValues(alpha: 0.05)
                 : null,
           ),
@@ -248,7 +251,7 @@ class QualitySelectionWidget extends StatelessWidget {
 
   Widget _buildQualityInfo(BuildContext context) {
     if (selectedQuality == null) return const SizedBox.shrink();
-    
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -269,7 +272,7 @@ class QualitySelectionWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          
+
           Row(
             children: [
               Expanded(
@@ -288,9 +291,9 @@ class QualitySelectionWidget extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 4),
-          
+
           Row(
             children: [
               Expanded(
@@ -309,7 +312,7 @@ class QualitySelectionWidget extends StatelessWidget {
               ),
             ],
           ),
-          
+
           // Quality recommendations
           if (selectedQuality!.isFullHd) ...[
             const SizedBox(height: 8),
@@ -345,27 +348,29 @@ class QualitySelectionWidget extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
+            color: Theme.of(
+              context,
+            ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
           ),
         ),
         Text(
           value,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
       ],
     );
   }
 
-  Widget _buildRecommendationChip(BuildContext context, String text, Color color) {
+  Widget _buildRecommendationChip(
+    BuildContext context,
+    String text,
+    Color color,
+  ) {
     return Row(
       children: [
-        Icon(
-          Icons.info_outline,
-          size: 14,
-          color: color,
-        ),
+        Icon(Icons.info_outline, size: 14, color: color),
         const SizedBox(width: 4),
         Expanded(
           child: Text(

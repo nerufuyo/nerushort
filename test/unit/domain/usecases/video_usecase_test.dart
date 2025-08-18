@@ -10,12 +10,16 @@ import 'package:nerushort/core/errors/app_error.dart';
 
 // Mock classes
 class MockVideoRepository extends Mock implements VideoRepository {}
+
 class MockUserRepository extends Mock implements UserRepository {}
 
 // Fake classes for mocktail fallback values
 class FakeUserUsage extends Fake implements UserUsage {}
+
 class FakeVideoInfo extends Fake implements VideoInfo {}
+
 class FakeVideoQuality extends Fake implements VideoQuality {}
+
 class FakeDownloadOptions extends Fake implements DownloadOptions {}
 
 void main() {
@@ -68,7 +72,7 @@ void main() {
       );
 
       testPreferences = UserPreferences.defaultPreferences();
-      
+
       testUsage = UserUsage(
         downloadsCount: 5,
         editsCount: 2,
@@ -95,10 +99,12 @@ void main() {
 
       test('should extract video info successfully with valid URL', () async {
         // Arrange
-        when(() => mockVideoRepository.isUrlSupported(validUrl))
-            .thenAnswer((_) async => true);
-        when(() => mockVideoRepository.extractVideoInfo(validUrl))
-            .thenAnswer((_) async => testVideoInfo);
+        when(
+          () => mockVideoRepository.isUrlSupported(validUrl),
+        ).thenAnswer((_) async => true);
+        when(
+          () => mockVideoRepository.extractVideoInfo(validUrl),
+        ).thenAnswer((_) async => testVideoInfo);
 
         // Act
         final result = await videoUseCase.extractVideoInfo(validUrl);
@@ -113,11 +119,13 @@ void main() {
         // Act & Assert
         expect(
           () => videoUseCase.extractVideoInfo(invalidUrl),
-          throwsA(isA<ValidationError>().having(
-            (e) => e.code,
-            'error code',
-            'INVALID_URL',
-          )),
+          throwsA(
+            isA<ValidationError>().having(
+              (e) => e.code,
+              'error code',
+              'INVALID_URL',
+            ),
+          ),
         );
 
         verifyNever(() => mockVideoRepository.isUrlSupported(any()));
@@ -126,40 +134,50 @@ void main() {
 
       test('should throw ValidationError for unsupported platform', () async {
         // Arrange
-        when(() => mockVideoRepository.isUrlSupported(validUrl))
-            .thenAnswer((_) async => false);
+        when(
+          () => mockVideoRepository.isUrlSupported(validUrl),
+        ).thenAnswer((_) async => false);
 
         // Act & Assert
         expect(
           () => videoUseCase.extractVideoInfo(validUrl),
-          throwsA(isA<ValidationError>().having(
-            (e) => e.code,
-            'error code',
-            'PLATFORM_NOT_SUPPORTED',
-          )),
+          throwsA(
+            isA<ValidationError>().having(
+              (e) => e.code,
+              'error code',
+              'PLATFORM_NOT_SUPPORTED',
+            ),
+          ),
         );
 
         verify(() => mockVideoRepository.isUrlSupported(validUrl)).called(1);
         verifyNever(() => mockVideoRepository.extractVideoInfo(any()));
       });
 
-      test('should throw NetworkError when repository throws exception', () async {
-        // Arrange
-        when(() => mockVideoRepository.isUrlSupported(validUrl))
-            .thenAnswer((_) async => true);
-        when(() => mockVideoRepository.extractVideoInfo(validUrl))
-            .thenThrow(Exception('Network error'));
+      test(
+        'should throw NetworkError when repository throws exception',
+        () async {
+          // Arrange
+          when(
+            () => mockVideoRepository.isUrlSupported(validUrl),
+          ).thenAnswer((_) async => true);
+          when(
+            () => mockVideoRepository.extractVideoInfo(validUrl),
+          ).thenThrow(Exception('Network error'));
 
-        // Act & Assert
-        expect(
-          () => videoUseCase.extractVideoInfo(validUrl),
-          throwsA(isA<NetworkError>().having(
-            (e) => e.code,
-            'error code',
-            'EXTRACTION_FAILED',
-          )),
-        );
-      });
+          // Act & Assert
+          expect(
+            () => videoUseCase.extractVideoInfo(validUrl),
+            throwsA(
+              isA<NetworkError>().having(
+                (e) => e.code,
+                'error code',
+                'EXTRACTION_FAILED',
+              ),
+            ),
+          );
+        },
+      );
     });
 
     group('downloadVideo', () {
@@ -167,12 +185,15 @@ void main() {
 
       setUp(() {
         // Default setup for successful download
-        when(() => mockUserRepository.getUserUsage())
-            .thenAnswer((_) async => testUsage);
-        when(() => mockUserRepository.getCurrentUser())
-            .thenAnswer((_) async => testUser);
-        when(() => mockUserRepository.updateUsage(any()))
-            .thenAnswer((_) async => testUser);
+        when(
+          () => mockUserRepository.getUserUsage(),
+        ).thenAnswer((_) async => testUsage);
+        when(
+          () => mockUserRepository.getCurrentUser(),
+        ).thenAnswer((_) async => testUser);
+        when(
+          () => mockUserRepository.updateUsage(any()),
+        ).thenAnswer((_) async => testUser);
       });
 
       test('should download video successfully', () async {
@@ -184,13 +205,15 @@ void main() {
           removeWatermark: false,
         );
 
-        when(() => mockVideoRepository.downloadVideo(
-              videoInfo: testVideoInfo,
-              quality: testQuality,
-              downloadPath: downloadPath,
-              removeWatermark: false,
-              options: null,
-            )).thenAnswer((_) async => expectedDownloadItem);
+        when(
+          () => mockVideoRepository.downloadVideo(
+            videoInfo: testVideoInfo,
+            quality: testQuality,
+            downloadPath: downloadPath,
+            removeWatermark: false,
+            options: null,
+          ),
+        ).thenAnswer((_) async => expectedDownloadItem);
 
         // Act
         final result = await videoUseCase.downloadVideo(
@@ -203,44 +226,56 @@ void main() {
         expect(result.videoInfo, equals(testVideoInfo));
         expect(result.selectedQuality, equals(testQuality));
         expect(result.downloadPath, equals(downloadPath));
-        
-        verify(() => mockUserRepository.getUserUsage()).called(greaterThanOrEqualTo(1));
-        verify(() => mockVideoRepository.downloadVideo(
-              videoInfo: testVideoInfo,
-              quality: testQuality,
-              downloadPath: downloadPath,
-              removeWatermark: false,
-              options: null,
-            )).called(1);
-      });
 
-      test('should throw QuotaExceededError when download quota exceeded', () async {
-        // Arrange
-        when(() => mockUserRepository.getUserUsage())
-            .thenAnswer((_) async => testUsage.copyWith(downloadsRemaining: 0));
-
-        // Act & Assert
-        expect(
-          () => videoUseCase.downloadVideo(
+        verify(
+          () => mockUserRepository.getUserUsage(),
+        ).called(greaterThanOrEqualTo(1));
+        verify(
+          () => mockVideoRepository.downloadVideo(
             videoInfo: testVideoInfo,
             quality: testQuality,
             downloadPath: downloadPath,
+            removeWatermark: false,
+            options: null,
           ),
-          throwsA(isA<QuotaExceededError>().having(
-            (e) => e.code,
-            'error code',
-            'DOWNLOAD_QUOTA_EXCEEDED',
-          )),
-        );
+        ).called(1);
+      });
 
-        verifyNever(() => mockVideoRepository.downloadVideo(
+      test(
+        'should throw QuotaExceededError when download quota exceeded',
+        () async {
+          // Arrange
+          when(
+            () => mockUserRepository.getUserUsage(),
+          ).thenAnswer((_) async => testUsage.copyWith(downloadsRemaining: 0));
+
+          // Act & Assert
+          expect(
+            () => videoUseCase.downloadVideo(
+              videoInfo: testVideoInfo,
+              quality: testQuality,
+              downloadPath: downloadPath,
+            ),
+            throwsA(
+              isA<QuotaExceededError>().having(
+                (e) => e.code,
+                'error code',
+                'DOWNLOAD_QUOTA_EXCEEDED',
+              ),
+            ),
+          );
+
+          verifyNever(
+            () => mockVideoRepository.downloadVideo(
               videoInfo: any(named: 'videoInfo'),
               quality: any(named: 'quality'),
               downloadPath: any(named: 'downloadPath'),
               removeWatermark: any(named: 'removeWatermark'),
               options: any(named: 'options'),
-            ));
-      });
+            ),
+          );
+        },
+      );
 
       test('should throw ValidationError for empty download path', () async {
         // Act & Assert
@@ -250,19 +285,22 @@ void main() {
             quality: testQuality,
             downloadPath: '',
           ),
-          throwsA(isA<ValidationError>().having(
-            (e) => e.code,
-            'error code',
-            'INVALID_DOWNLOAD_PATH',
-          )),
+          throwsA(
+            isA<ValidationError>().having(
+              (e) => e.code,
+              'error code',
+              'INVALID_DOWNLOAD_PATH',
+            ),
+          ),
         );
       });
 
       test('should handle watermark removal for premium user', () async {
         // Arrange
         final premiumUser = testUser.copyWith(isPremium: true);
-        when(() => mockUserRepository.getCurrentUser())
-            .thenAnswer((_) async => premiumUser);
+        when(
+          () => mockUserRepository.getCurrentUser(),
+        ).thenAnswer((_) async => premiumUser);
 
         final expectedDownloadItem = DownloadItem.create(
           videoInfo: testVideoInfo,
@@ -271,13 +309,15 @@ void main() {
           removeWatermark: true,
         );
 
-        when(() => mockVideoRepository.downloadVideo(
-              videoInfo: testVideoInfo,
-              quality: testQuality,
-              downloadPath: downloadPath,
-              removeWatermark: true,
-              options: null,
-            )).thenAnswer((_) async => expectedDownloadItem);
+        when(
+          () => mockVideoRepository.downloadVideo(
+            videoInfo: testVideoInfo,
+            quality: testQuality,
+            downloadPath: downloadPath,
+            removeWatermark: true,
+            options: null,
+          ),
+        ).thenAnswer((_) async => expectedDownloadItem);
 
         // Act
         final result = await videoUseCase.downloadVideo(
@@ -292,47 +332,59 @@ void main() {
         verify(() => mockUserRepository.getCurrentUser()).called(1);
       });
 
-      test('should throw QuotaExceededError for watermark removal when edit quota exceeded', () async {
-        // Arrange
-        when(() => mockUserRepository.getUserUsage())
-            .thenAnswer((_) async => testUsage.copyWith(editsRemaining: 0));
+      test(
+        'should throw QuotaExceededError for watermark removal when edit quota exceeded',
+        () async {
+          // Arrange
+          when(
+            () => mockUserRepository.getUserUsage(),
+          ).thenAnswer((_) async => testUsage.copyWith(editsRemaining: 0));
 
-        // Act & Assert
-        expect(
-          () => videoUseCase.downloadVideo(
-            videoInfo: testVideoInfo,
-            quality: testQuality,
-            downloadPath: downloadPath,
-            removeWatermark: true,
-          ),
-          throwsA(isA<QuotaExceededError>().having(
-            (e) => e.code,
-            'error code',
-            'EDIT_QUOTA_EXCEEDED',
-          )),
-        );
-      });
+          // Act & Assert
+          expect(
+            () => videoUseCase.downloadVideo(
+              videoInfo: testVideoInfo,
+              quality: testQuality,
+              downloadPath: downloadPath,
+              removeWatermark: true,
+            ),
+            throwsA(
+              isA<QuotaExceededError>().having(
+                (e) => e.code,
+                'error code',
+                'EDIT_QUOTA_EXCEEDED',
+              ),
+            ),
+          );
+        },
+      );
 
-      test('should throw AuthenticationError for watermark removal when user not logged in', () async {
-        // Arrange
-        when(() => mockUserRepository.getCurrentUser())
-            .thenAnswer((_) async => null);
+      test(
+        'should throw AuthenticationError for watermark removal when user not logged in',
+        () async {
+          // Arrange
+          when(
+            () => mockUserRepository.getCurrentUser(),
+          ).thenAnswer((_) async => null);
 
-        // Act & Assert
-        expect(
-          () => videoUseCase.downloadVideo(
-            videoInfo: testVideoInfo,
-            quality: testQuality,
-            downloadPath: downloadPath,
-            removeWatermark: true,
-          ),
-          throwsA(isA<AuthenticationError>().having(
-            (e) => e.code,
-            'error code',
-            'AUTH_REQUIRED',
-          )),
-        );
-      });
+          // Act & Assert
+          expect(
+            () => videoUseCase.downloadVideo(
+              videoInfo: testVideoInfo,
+              quality: testQuality,
+              downloadPath: downloadPath,
+              removeWatermark: true,
+            ),
+            throwsA(
+              isA<AuthenticationError>().having(
+                (e) => e.code,
+                'error code',
+                'AUTH_REQUIRED',
+              ),
+            ),
+          );
+        },
+      );
     });
 
     group('getAvailableQualities', () {
@@ -342,12 +394,15 @@ void main() {
       test('should return available qualities for valid URL', () async {
         // Arrange
         final expectedQualities = [testQuality];
-        when(() => mockVideoRepository.extractVideoInfo(validUrl))
-            .thenAnswer((_) async => testVideoInfo);
-        when(() => mockVideoRepository.getAvailableQualities(
-              testVideoInfo.id,
-              testVideoInfo.platform,
-            )).thenAnswer((_) async => expectedQualities);
+        when(
+          () => mockVideoRepository.extractVideoInfo(validUrl),
+        ).thenAnswer((_) async => testVideoInfo);
+        when(
+          () => mockVideoRepository.getAvailableQualities(
+            testVideoInfo.id,
+            testVideoInfo.platform,
+          ),
+        ).thenAnswer((_) async => expectedQualities);
 
         // Act
         final result = await videoUseCase.getAvailableQualities(validUrl);
@@ -355,21 +410,25 @@ void main() {
         // Assert
         expect(result, equals(expectedQualities));
         verify(() => mockVideoRepository.extractVideoInfo(validUrl)).called(1);
-        verify(() => mockVideoRepository.getAvailableQualities(
-              testVideoInfo.id,
-              testVideoInfo.platform,
-            )).called(1);
+        verify(
+          () => mockVideoRepository.getAvailableQualities(
+            testVideoInfo.id,
+            testVideoInfo.platform,
+          ),
+        ).called(1);
       });
 
       test('should throw ValidationError for invalid URL', () async {
         // Act & Assert
         expect(
           () => videoUseCase.getAvailableQualities(invalidUrl),
-          throwsA(isA<ValidationError>().having(
-            (e) => e.code,
-            'error code',
-            'INVALID_URL',
-          )),
+          throwsA(
+            isA<ValidationError>().having(
+              (e) => e.code,
+              'error code',
+              'INVALID_URL',
+            ),
+          ),
         );
       });
     });
@@ -379,8 +438,9 @@ void main() {
 
       test('should cancel download successfully', () async {
         // Arrange
-        when(() => mockVideoRepository.cancelDownload(downloadId))
-            .thenAnswer((_) async {});
+        when(
+          () => mockVideoRepository.cancelDownload(downloadId),
+        ).thenAnswer((_) async {});
 
         // Act
         await videoUseCase.cancelDownload(downloadId);
@@ -393,18 +453,21 @@ void main() {
         // Act & Assert
         expect(
           () => videoUseCase.cancelDownload(''),
-          throwsA(isA<ValidationError>().having(
-            (e) => e.code,
-            'error code',
-            'INVALID_DOWNLOAD_ID',
-          )),
+          throwsA(
+            isA<ValidationError>().having(
+              (e) => e.code,
+              'error code',
+              'INVALID_DOWNLOAD_ID',
+            ),
+          ),
         );
       });
 
       test('should pause download successfully', () async {
         // Arrange
-        when(() => mockVideoRepository.pauseDownload(downloadId))
-            .thenAnswer((_) async {});
+        when(
+          () => mockVideoRepository.pauseDownload(downloadId),
+        ).thenAnswer((_) async {});
 
         // Act
         await videoUseCase.pauseDownload(downloadId);
@@ -415,8 +478,9 @@ void main() {
 
       test('should resume download successfully', () async {
         // Arrange
-        when(() => mockVideoRepository.resumeDownload(downloadId))
-            .thenAnswer((_) async {});
+        when(
+          () => mockVideoRepository.resumeDownload(downloadId),
+        ).thenAnswer((_) async {});
 
         // Act
         await videoUseCase.resumeDownload(downloadId);
@@ -427,8 +491,9 @@ void main() {
 
       test('should retry download successfully', () async {
         // Arrange
-        when(() => mockVideoRepository.retryDownload(downloadId))
-            .thenAnswer((_) async {});
+        when(
+          () => mockVideoRepository.retryDownload(downloadId),
+        ).thenAnswer((_) async {});
 
         // Act
         await videoUseCase.retryDownload(downloadId);
@@ -445,16 +510,19 @@ void main() {
           downloadPath: '/downloads/test.mp4',
           removeWatermark: false,
         );
-        
-        when(() => mockVideoRepository.getDownloadProgress(downloadId))
-            .thenAnswer((_) => Stream.value(downloadItem));
+
+        when(
+          () => mockVideoRepository.getDownloadProgress(downloadId),
+        ).thenAnswer((_) => Stream.value(downloadItem));
 
         // Act
         final stream = videoUseCase.getDownloadProgress(downloadId);
 
         // Assert
         expect(stream, emits(downloadItem));
-        verify(() => mockVideoRepository.getDownloadProgress(downloadId)).called(1);
+        verify(
+          () => mockVideoRepository.getDownloadProgress(downloadId),
+        ).called(1);
       });
 
       test('should get download queue successfully', () async {
@@ -467,9 +535,10 @@ void main() {
             removeWatermark: false,
           ),
         ];
-        
-        when(() => mockVideoRepository.getDownloadQueue())
-            .thenAnswer((_) async => expectedQueue);
+
+        when(
+          () => mockVideoRepository.getDownloadQueue(),
+        ).thenAnswer((_) async => expectedQueue);
 
         // Act
         final result = await videoUseCase.getDownloadQueue();
@@ -481,8 +550,9 @@ void main() {
 
       test('should clear completed downloads successfully', () async {
         // Arrange
-        when(() => mockVideoRepository.clearCompletedDownloads())
-            .thenAnswer((_) async {});
+        when(
+          () => mockVideoRepository.clearCompletedDownloads(),
+        ).thenAnswer((_) async {});
 
         // Act
         await videoUseCase.clearCompletedDownloads();
@@ -498,8 +568,9 @@ void main() {
 
       test('should validate video URL successfully', () async {
         // Arrange
-        when(() => mockVideoRepository.validateVideoUrl(validUrl))
-            .thenAnswer((_) async => true);
+        when(
+          () => mockVideoRepository.validateVideoUrl(validUrl),
+        ).thenAnswer((_) async => true);
 
         // Act
         final result = await videoUseCase.validateVideoUrl(validUrl);
@@ -520,8 +591,9 @@ void main() {
 
       test('should return false when repository throws exception', () async {
         // Arrange
-        when(() => mockVideoRepository.validateVideoUrl(validUrl))
-            .thenThrow(Exception('Network error'));
+        when(
+          () => mockVideoRepository.validateVideoUrl(validUrl),
+        ).thenThrow(Exception('Network error'));
 
         // Act
         final result = await videoUseCase.validateVideoUrl(validUrl);
@@ -532,8 +604,9 @@ void main() {
 
       test('should get platform type correctly', () {
         // Arrange
-        when(() => mockVideoRepository.getPlatformType(validUrl))
-            .thenReturn('YouTube');
+        when(
+          () => mockVideoRepository.getPlatformType(validUrl),
+        ).thenReturn('YouTube');
 
         // Act
         final result = videoUseCase.getPlatformType(validUrl);
@@ -560,34 +633,43 @@ void main() {
           message: 'Network error',
           code: 'NETWORK_ERROR',
         );
-        
-        when(() => mockVideoRepository.isUrlSupported(any()))
-            .thenAnswer((_) async => true);
-        when(() => mockVideoRepository.extractVideoInfo(any()))
-            .thenThrow(appError);
+
+        when(
+          () => mockVideoRepository.isUrlSupported(any()),
+        ).thenAnswer((_) async => true);
+        when(
+          () => mockVideoRepository.extractVideoInfo(any()),
+        ).thenThrow(appError);
 
         // Act & Assert
         expect(
-          () => videoUseCase.extractVideoInfo('https://youtube.com/watch?v=test'),
+          () =>
+              videoUseCase.extractVideoInfo('https://youtube.com/watch?v=test'),
           throwsA(equals(appError)),
         );
       });
 
-      test('should handle repository exceptions and convert to appropriate errors', () async {
-        // Arrange
-        when(() => mockVideoRepository.getDownloadQueue())
-            .thenThrow(Exception('Database error'));
+      test(
+        'should handle repository exceptions and convert to appropriate errors',
+        () async {
+          // Arrange
+          when(
+            () => mockVideoRepository.getDownloadQueue(),
+          ).thenThrow(Exception('Database error'));
 
-        // Act & Assert
-        expect(
-          () => videoUseCase.getDownloadQueue(),
-          throwsA(isA<NetworkError>().having(
-            (e) => e.code,
-            'error code',
-            'QUEUE_FETCH_FAILED',
-          )),
-        );
-      });
+          // Act & Assert
+          expect(
+            () => videoUseCase.getDownloadQueue(),
+            throwsA(
+              isA<NetworkError>().having(
+                (e) => e.code,
+                'error code',
+                'QUEUE_FETCH_FAILED',
+              ),
+            ),
+          );
+        },
+      );
     });
   });
 }

@@ -22,32 +22,30 @@ class NeruShortApp extends ConsumerWidget {
     return MaterialApp(
       title: configService.appName,
       debugShowCheckedModeBanner: configService.isDevelopment,
-      
+
       // Localization
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
       locale: context.locale,
-      
+
       // Theme configuration
       theme: _buildLightTheme(),
       darkTheme: _buildDarkTheme(),
       themeMode: ThemeMode.system,
-      
+
       // Navigation
       home: const HomePage(),
-      
+
       // Analytics navigation observer
-      navigatorObservers: [
-        AnalyticsNavigatorObserver(analyticsService),
-      ],
-      
+      navigatorObservers: [AnalyticsNavigatorObserver(analyticsService)],
+
       // Error handling
       builder: (context, widget) {
         // Handle build errors gracefully
         ErrorWidget.builder = (FlutterErrorDetails errorDetails) {
           return _buildErrorWidget(errorDetails);
         };
-        
+
         return widget ?? const SizedBox.shrink();
       },
     );
@@ -61,10 +59,7 @@ class NeruShortApp extends ConsumerWidget {
         seedColor: const Color(0xFF6366F1), // Indigo
         brightness: Brightness.light,
       ),
-      appBarTheme: const AppBarTheme(
-        elevation: 0,
-        centerTitle: true,
-      ),
+      appBarTheme: const AppBarTheme(elevation: 0, centerTitle: true),
       cardTheme: const CardThemeData(
         elevation: 2,
         shape: RoundedRectangleBorder(
@@ -73,13 +68,8 @@ class NeruShortApp extends ConsumerWidget {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 12,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         ),
       ),
     );
@@ -93,10 +83,7 @@ class NeruShortApp extends ConsumerWidget {
         seedColor: const Color(0xFF6366F1), // Indigo
         brightness: Brightness.dark,
       ),
-      appBarTheme: const AppBarTheme(
-        elevation: 0,
-        centerTitle: true,
-      ),
+      appBarTheme: const AppBarTheme(elevation: 0, centerTitle: true),
       cardTheme: const CardThemeData(
         elevation: 2,
         shape: RoundedRectangleBorder(
@@ -105,13 +92,8 @@ class NeruShortApp extends ConsumerWidget {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 12,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         ),
       ),
     );
@@ -126,11 +108,7 @@ class NeruShortApp extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 48,
-              color: Colors.red,
-            ),
+            const Icon(Icons.error_outline, size: 48, color: Colors.red),
             const SizedBox(height: 16),
             Text(
               configService.isDevelopment
@@ -152,10 +130,7 @@ class NeruShortApp extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 errorDetails.stack.toString(),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontFamily: 'monospace',
-                ),
+                style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
                 maxLines: 10,
                 overflow: TextOverflow.ellipsis,
               ),

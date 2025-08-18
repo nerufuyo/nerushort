@@ -9,7 +9,7 @@ class UrlValidator {
   /// Validate if URL is from supported platform
   static bool isSupported(String url) {
     if (url.isEmpty) return false;
-    
+
     final lowercaseUrl = url.toLowerCase();
     return PlatformConstants.supportedPlatforms.any(
       (platform) => lowercaseUrl.contains(platform),
@@ -19,24 +19,24 @@ class UrlValidator {
   /// Get platform type from URL
   static String? getPlatformType(String url) {
     if (url.isEmpty) return null;
-    
+
     final lowercaseUrl = url.toLowerCase();
-    
+
     if (_isYouTubeUrl(lowercaseUrl)) return 'youtube';
     if (_isTikTokUrl(lowercaseUrl)) return 'tiktok';
     if (_isInstagramUrl(lowercaseUrl)) return 'instagram';
     if (_isRedditUrl(lowercaseUrl)) return 'reddit';
-    
+
     return null;
   }
 
   /// Extract video ID from URL
   static String? extractVideoId(String url, String platform) {
     if (url.isEmpty || platform.isEmpty) return null;
-    
+
     final patterns = PlatformConstants.platformPatterns[platform];
     if (patterns == null) return null;
-    
+
     for (final pattern in patterns) {
       final regex = RegExp(pattern);
       final match = regex.firstMatch(url);
@@ -44,7 +44,7 @@ class UrlValidator {
         return match.group(1);
       }
     }
-    
+
     return null;
   }
 
@@ -83,28 +83,30 @@ class UrlValidator {
   /// Clean and normalize URL
   static String cleanUrl(String url) {
     if (url.isEmpty) return url;
-    
+
     // Remove extra whitespace
     url = url.trim();
-    
+
     // Add https if no protocol specified
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       url = 'https://$url';
     }
-    
+
     // Remove tracking parameters for cleaner URLs
     try {
       final uri = Uri.parse(url);
       final cleanQuery = <String, String>{};
-      
+
       // Keep only essential query parameters
       uri.queryParameters.forEach((key, value) {
         if (_isEssentialParameter(key, getPlatformType(url) ?? '')) {
           cleanQuery[key] = value;
         }
       });
-      
-      return uri.replace(queryParameters: cleanQuery.isEmpty ? null : cleanQuery).toString();
+
+      return uri
+          .replace(queryParameters: cleanQuery.isEmpty ? null : cleanQuery)
+          .toString();
     } catch (e) {
       return url; // Return original if parsing fails
     }

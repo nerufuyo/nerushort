@@ -38,11 +38,11 @@ class VideoInfo {
   /// Get best quality available
   VideoQuality? get bestQuality {
     if (availableQualities.isEmpty) return null;
-    
+
     // Sort by resolution (higher is better)
     final sorted = List<VideoQuality>.from(availableQualities)
       ..sort((a, b) => b.height.compareTo(a.height));
-    
+
     return sorted.first;
   }
 
@@ -54,7 +54,7 @@ class VideoInfo {
         return quality;
       }
     }
-    
+
     // Fallback to best available
     return bestQuality;
   }
@@ -115,12 +115,12 @@ class VideoInfo {
 
 /// Video quality options
 class VideoQuality {
-  final String label;      // e.g., "720p", "1080p"
+  final String label; // e.g., "720p", "1080p"
   final int width;
   final int height;
-  final int bitrate;       // in kbps
-  final String format;     // e.g., "mp4", "webm"
-  final int fileSize;      // in bytes
+  final int bitrate; // in kbps
+  final String format; // e.g., "mp4", "webm"
+  final int fileSize; // in bytes
   final String downloadUrl;
 
   const VideoQuality({
@@ -146,7 +146,8 @@ class VideoQuality {
   String get fileSizeFormatted {
     if (fileSize < 1024) return '$fileSize B';
     if (fileSize < 1048576) return '${(fileSize / 1024).toStringAsFixed(1)} KB';
-    if (fileSize < 1073741824) return '${(fileSize / 1048576).toStringAsFixed(1)} MB';
+    if (fileSize < 1073741824)
+      return '${(fileSize / 1048576).toStringAsFixed(1)} MB';
     return '${(fileSize / 1073741824).toStringAsFixed(1)} GB';
   }
 
@@ -173,26 +174,27 @@ class VideoQuality {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is VideoQuality && 
-           other.label == label && 
-           other.width == width && 
-           other.height == height;
+    return other is VideoQuality &&
+        other.label == label &&
+        other.width == width &&
+        other.height == height;
   }
 
   @override
   int get hashCode => Object.hash(label, width, height);
 
   @override
-  String toString() => 'VideoQuality(label: $label, resolution: ${width}x$height, size: $fileSizeFormatted)';
+  String toString() =>
+      'VideoQuality(label: $label, resolution: ${width}x$height, size: $fileSizeFormatted)';
 }
 
 /// Video type enumeration
 enum VideoType {
   video,
-  slideshow,  // TikTok slideshows
-  reel,       // Instagram reels
-  short,      // YouTube shorts
-  story,      // Instagram stories
+  slideshow, // TikTok slideshows
+  reel, // Instagram reels
+  short, // YouTube shorts
+  story, // Instagram stories
 }
 
 /// Extension for VideoType

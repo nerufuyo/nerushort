@@ -40,7 +40,8 @@ class DownloadUseCase {
     // Check trial limits for free users
     if (!user.isPremium && !user.usage.canDownload) {
       throw const ValidationError(
-        message: 'Trial download limit reached. Upgrade to premium for unlimited downloads.',
+        message:
+            'Trial download limit reached. Upgrade to premium for unlimited downloads.',
         field: 'downloads',
         code: 'TRIAL_LIMIT_REACHED',
       );
@@ -58,12 +59,16 @@ class DownloadUseCase {
     try {
       // Extract video information
       final videoInfo = await _videoRepository.extractVideoInfo(url);
-      
+
       // Validate video constraints
       _validateVideoConstraints(videoInfo);
 
       // Select quality
-      final selectedQuality = _selectQuality(videoInfo, qualityPreference, user);
+      final selectedQuality = _selectQuality(
+        videoInfo,
+        qualityPreference,
+        user,
+      );
 
       // Generate download path
       final downloadPath = _generateDownloadPath(videoInfo, selectedQuality);
@@ -207,7 +212,7 @@ class DownloadUseCase {
     try {
       final user = await _userRepository.getCurrentUser();
       if (user == null) return false;
-      
+
       return user.isPremium || user.usage.canDownload;
     } catch (e) {
       return false;
@@ -219,8 +224,10 @@ class DownloadUseCase {
     try {
       final user = await _userRepository.getCurrentUser();
       if (user == null) return 0;
-      
-      return user.isPremium ? -1 : user.usage.downloadsRemaining; // -1 = unlimited
+
+      return user.isPremium
+          ? -1
+          : user.usage.downloadsRemaining; // -1 = unlimited
     } catch (e) {
       return 0;
     }
@@ -232,7 +239,8 @@ class DownloadUseCase {
     // Check video duration
     if (videoInfo.duration.inMinutes > AppConstants.maxVideoDurationMinutes) {
       throw ValidationError(
-        message: 'Video is too long. Maximum duration is ${AppConstants.maxVideoDurationMinutes} minutes.',
+        message:
+            'Video is too long. Maximum duration is ${AppConstants.maxVideoDurationMinutes} minutes.',
         field: 'duration',
         code: 'DURATION_TOO_LONG',
       );
@@ -248,7 +256,11 @@ class DownloadUseCase {
     }
   }
 
-  VideoQuality _selectQuality(VideoInfo videoInfo, String? preference, User user) {
+  VideoQuality _selectQuality(
+    VideoInfo videoInfo,
+    String? preference,
+    User user,
+  ) {
     // Use user preference if specified
     if (preference != null) {
       final quality = videoInfo.getQualityByPreference(preference);
@@ -256,7 +268,9 @@ class DownloadUseCase {
     }
 
     // Use user's default quality preference
-    final defaultQuality = videoInfo.getQualityByPreference(user.preferences.defaultQuality);
+    final defaultQuality = videoInfo.getQualityByPreference(
+      user.preferences.defaultQuality,
+    );
     if (defaultQuality != null) return defaultQuality;
 
     // Fallback to best available quality
@@ -265,7 +279,10 @@ class DownloadUseCase {
 
   String _generateDownloadPath(VideoInfo videoInfo, VideoQuality quality) {
     // This is simplified - in real implementation, you'd use path_provider
-    final sanitizedTitle = videoInfo.title.replaceAll(RegExp(r'[<>:"/\\|?*]'), '');
+    final sanitizedTitle = videoInfo.title.replaceAll(
+      RegExp(r'[<>:"/\\|?*]'),
+      '',
+    );
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     return '/storage/emulated/0/Download/NeruShort/${sanitizedTitle}_$timestamp.${quality.format}';
   }

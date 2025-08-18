@@ -7,10 +7,7 @@ abstract class UserRepository {
   Future<User?> getCurrentUser();
 
   /// Login with email and password
-  Future<User> login({
-    required String email,
-    required String password,
-  });
+  Future<User> login({required String email, required String password});
 
   /// Register new user
   Future<User> register({
@@ -26,10 +23,7 @@ abstract class UserRepository {
   Future<void> sendPasswordReset(String email);
 
   /// Update user profile
-  Future<User> updateProfile({
-    String? displayName,
-    String? avatarUrl,
-  });
+  Future<User> updateProfile({String? displayName, String? avatarUrl});
 
   /// Update user preferences
   Future<User> updatePreferences(UserPreferences preferences);

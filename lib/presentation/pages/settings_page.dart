@@ -14,18 +14,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
-    
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Settings'), centerTitle: true),
       body: user.when(
         data: (userData) => _buildSettingsContent(context, userData),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(
-          child: Text('Error loading settings: $error'),
-        ),
+        error: (error, stack) =>
+            Center(child: Text('Error loading settings: $error')),
       ),
     );
   }
@@ -110,9 +106,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               title: 'Remove watermarks',
               subtitle: 'Automatically remove watermarks (Premium)',
               value: false,
-              onChanged: user?.isPremium == true ? (value) {
-                // TODO: Update watermark removal setting
-              } : null,
+              onChanged: user?.isPremium == true
+                  ? (value) {
+                      // TODO: Update watermark removal setting
+                    }
+                  : null,
             ),
             _buildSettingTile(
               context,
@@ -171,9 +169,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           _buildSection(
             context,
             title: 'Premium',
-            children: [
-              _buildPremiumTile(context),
-            ],
+            children: [_buildPremiumTile(context)],
           ),
 
         // About Section
@@ -210,7 +206,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
-  Widget _buildSection(BuildContext context, {
+  Widget _buildSection(
+    BuildContext context, {
     required String title,
     required List<Widget> children,
   }) {
@@ -245,10 +242,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget _buildUserTile(BuildContext context, user) {
     return ListTile(
       leading: CircleAvatar(
-        backgroundImage: user?.avatarUrl != null 
-            ? NetworkImage(user!.avatarUrl!) 
+        backgroundImage: user?.avatarUrl != null
+            ? NetworkImage(user!.avatarUrl!)
             : null,
-        child: user?.avatarUrl == null 
+        child: user?.avatarUrl == null
             ? Text(user?.displayName?.substring(0, 1).toUpperCase() ?? 'U')
             : null,
       ),
@@ -505,9 +502,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   void _showEditProfile(BuildContext context) {
     // TODO: Implement edit profile
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Edit profile coming soon')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Edit profile coming soon')));
   }
 
   void _showPremiumUpgrade(BuildContext context) {
@@ -524,22 +521,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       applicationVersion: '1.0.0',
       applicationLegalese: '© 2025 NeruShort Team',
       children: [
-        const Text('Download and edit videos from your favorite social platforms.'),
+        const Text(
+          'Download and edit videos from your favorite social platforms.',
+        ),
       ],
     );
   }
 
   void _showHelpPage(BuildContext context) {
     // TODO: Implement help page
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Help page coming soon')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Help page coming soon')));
   }
 
   void _showLegalPage(BuildContext context) {
     // TODO: Implement legal page
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Legal page coming soon')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Legal page coming soon')));
   }
 }

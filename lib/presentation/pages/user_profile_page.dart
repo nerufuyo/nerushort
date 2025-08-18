@@ -25,7 +25,7 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
@@ -106,9 +106,9 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
         children: [
           // Profile Header
           _buildProfileHeader(context, user),
-          
+
           const SizedBox(height: 24),
-          
+
           // Account Information Section
           _buildSection(
             context,
@@ -144,9 +144,7 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
           _buildSection(
             context,
             title: 'Subscription',
-            children: [
-              _buildSubscriptionTile(context, user),
-            ],
+            children: [_buildSubscriptionTile(context, user)],
           ),
 
           // Usage Statistics Section
@@ -173,7 +171,9 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                   context,
                   icon: Icons.timer,
                   label: 'Trial Expires',
-                  value: _formatDate(user.usage.lastResetDate.add(const Duration(days: 7))),
+                  value: _formatDate(
+                    user.usage.lastResetDate.add(const Duration(days: 7)),
+                  ),
                   isEditable: false,
                 ),
             ],
@@ -255,10 +255,10 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
             children: [
               CircleAvatar(
                 radius: 60,
-                backgroundImage: user.avatarUrl != null 
-                    ? NetworkImage(user.avatarUrl!) 
+                backgroundImage: user.avatarUrl != null
+                    ? NetworkImage(user.avatarUrl!)
                     : null,
-                child: user.avatarUrl == null 
+                child: user.avatarUrl == null
                     ? Text(
                         user.displayName?.substring(0, 1).toUpperCase() ?? 'U',
                         style: const TextStyle(fontSize: 48),
@@ -283,19 +283,19 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                 ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Name and status
           Text(
             user.displayName ?? 'User',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           // Premium badge
           if (user.isPremium)
             Container(
@@ -331,10 +331,7 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
               ),
               child: const Text(
                 'FREE USER',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
               ),
             ),
         ],
@@ -342,7 +339,8 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
     );
   }
 
-  Widget _buildSection(BuildContext context, {
+  Widget _buildSection(
+    BuildContext context, {
     required String title,
     required List<Widget> children,
   }) {
@@ -385,9 +383,7 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
       leading: Icon(icon),
       title: Text(label),
       subtitle: Text(value),
-      trailing: isEditable && _isEditing 
-          ? const Icon(Icons.edit) 
-          : null,
+      trailing: isEditable && _isEditing ? const Icon(Icons.edit) : null,
     );
   }
 
@@ -422,12 +418,12 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
       ),
       title: Text(user.isPremium ? 'Premium Subscription' : 'Free Plan'),
       subtitle: Text(
-        user.isPremium 
+        user.isPremium
             ? 'Unlimited downloads and edits'
             : 'Limited to 10 downloads and 5 edits per day',
       ),
-      trailing: user.isPremium 
-          ? null 
+      trailing: user.isPremium
+          ? null
           : TextButton(
               onPressed: () => _upgradeToPremium(context),
               child: const Text('Upgrade'),
@@ -467,7 +463,7 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
       _isEditing = false;
       _isLoading = false;
     });
-    
+
     // Reset form
     final user = ref.read(currentUserProvider).value;
     if (user?.displayName != null) {
@@ -485,12 +481,12 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
     try {
       // TODO: Implement profile update
       await Future.delayed(const Duration(seconds: 1)); // Simulate API call
-      
+
       setState(() {
         _isEditing = false;
         _isLoading = false;
       });
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -503,7 +499,7 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
       setState(() {
         _isLoading = false;
       });
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -517,9 +513,9 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
 
   void _changeAvatar() {
     // TODO: Implement avatar change
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Avatar change coming soon')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Avatar change coming soon')));
   }
 
   void _upgradeToPremium(BuildContext context) {

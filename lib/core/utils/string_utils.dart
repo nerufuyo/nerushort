@@ -14,11 +14,11 @@ class StringUtils {
   /// Format duration in human-readable format
   static String formatDuration(Duration duration) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
-    
+
     final hours = duration.inHours;
     final minutes = duration.inMinutes.remainder(60);
     final seconds = duration.inSeconds.remainder(60);
-    
+
     if (hours > 0) {
       return '$hours:${twoDigits(minutes)}:${twoDigits(seconds)}';
     } else {
@@ -79,14 +79,15 @@ class StringUtils {
   /// Mask email for privacy
   static String maskEmail(String email) {
     if (!isValidEmail(email)) return email;
-    
+
     final parts = email.split('@');
     final username = parts[0];
     final domain = parts[1];
-    
+
     if (username.length <= 2) return email;
-    
-    final maskedUsername = '${username[0]}${'*' * (username.length - 2)}${username[username.length - 1]}';
+
+    final maskedUsername =
+        '${username[0]}${'*' * (username.length - 2)}${username[username.length - 1]}';
     return '$maskedUsername@$domain';
   }
 
@@ -94,14 +95,20 @@ class StringUtils {
   static String formatProgress(int downloaded, int total) {
     final downloadedStr = formatFileSize(downloaded);
     final totalStr = formatFileSize(total);
-    final percentage = total > 0 ? ((downloaded / total) * 100).toStringAsFixed(1) : '0.0';
+    final percentage = total > 0
+        ? ((downloaded / total) * 100).toStringAsFixed(1)
+        : '0.0';
     return '$downloadedStr / $totalStr ($percentage%)';
   }
 
   /// Generate random string
   static String generateRandomString(int length) {
-    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const chars =
+        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = DateTime.now().millisecondsSinceEpoch;
-    return List.generate(length, (index) => chars[(random + index) % chars.length]).join();
+    return List.generate(
+      length,
+      (index) => chars[(random + index) % chars.length],
+    ).join();
   }
 }

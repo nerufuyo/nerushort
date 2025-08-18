@@ -41,16 +41,16 @@ class VideoPreviewWidget extends ConsumerWidget {
         children: [
           // Video thumbnail and basic info
           _buildVideoHeader(context),
-          
+
           // Video details
           _buildVideoDetails(context),
-          
+
           // Quality selection
           _buildQualitySelection(context),
-          
+
           // Download options
           _buildDownloadOptions(context),
-          
+
           // Action buttons
           _buildActionButtons(context),
         ],
@@ -100,7 +100,7 @@ class VideoPreviewWidget extends ConsumerWidget {
               },
             ),
           ),
-          
+
           // Play button overlay
           Center(
             child: Container(
@@ -117,7 +117,7 @@ class VideoPreviewWidget extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           // Platform badge
           Positioned(
             top: 12,
@@ -131,11 +131,7 @@ class VideoPreviewWidget extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    _getPlatformIcon(),
-                    color: Colors.white,
-                    size: 14,
-                  ),
+                  Icon(_getPlatformIcon(), color: Colors.white, size: 14),
                   const SizedBox(width: 4),
                   Text(
                     videoInfo.platform.toUpperCase(),
@@ -149,7 +145,7 @@ class VideoPreviewWidget extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           // Duration badge
           Positioned(
             bottom: 12,
@@ -184,15 +180,15 @@ class VideoPreviewWidget extends ConsumerWidget {
           // Title
           Text(
             videoInfo.title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           // Channel and metadata
           Row(
             children: [
@@ -223,7 +219,7 @@ class VideoPreviewWidget extends ConsumerWidget {
               ],
             ],
           ),
-          
+
           if (videoInfo.publishedAt != null) ...[
             const SizedBox(height: 4),
             Row(
@@ -241,15 +237,15 @@ class VideoPreviewWidget extends ConsumerWidget {
               ],
             ),
           ],
-          
+
           // Description (if available)
           if (videoInfo.description.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
               'Description',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Text(
@@ -272,11 +268,7 @@ class VideoPreviewWidget extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Icon(
-                Icons.hd,
-                color: Theme.of(context).primaryColor,
-                size: 20,
-              ),
+              Icon(Icons.hd, color: Theme.of(context).primaryColor, size: 20),
               const SizedBox(width: 8),
               Text(
                 'Select Quality',
@@ -288,9 +280,9 @@ class VideoPreviewWidget extends ConsumerWidget {
             ],
           ),
         ),
-        
+
         const SizedBox(height: 12),
-        
+
         SizedBox(
           height: 80,
           child: ListView.builder(
@@ -300,7 +292,7 @@ class VideoPreviewWidget extends ConsumerWidget {
             itemBuilder: (context, index) {
               final quality = videoInfo.availableQualities[index];
               final isSelected = selectedQuality == quality;
-              
+
               return GestureDetector(
                 onTap: () => onQualitySelected(quality),
                 child: Container(
@@ -308,13 +300,13 @@ class VideoPreviewWidget extends ConsumerWidget {
                   margin: const EdgeInsets.only(right: 12),
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isSelected 
+                    color: isSelected
                         ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
                         : Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: isSelected 
-                          ? Theme.of(context).primaryColor 
+                      color: isSelected
+                          ? Theme.of(context).primaryColor
                           : Theme.of(context).dividerColor,
                       width: isSelected ? 2 : 1,
                     ),
@@ -326,8 +318,8 @@ class VideoPreviewWidget extends ConsumerWidget {
                         quality.label,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: isSelected 
-                              ? Theme.of(context).primaryColor 
+                          color: isSelected
+                              ? Theme.of(context).primaryColor
                               : null,
                         ),
                       ),
@@ -342,7 +334,10 @@ class VideoPreviewWidget extends ConsumerWidget {
                       if (quality.isHd) ...[
                         const SizedBox(height: 2),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 1,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.amber.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
@@ -376,12 +371,12 @@ class VideoPreviewWidget extends ConsumerWidget {
         children: [
           Text(
             'Download Options',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
-          
+
           // Watermark removal option
           if (videoInfo.hasWatermark)
             CheckboxListTile(
@@ -392,7 +387,7 @@ class VideoPreviewWidget extends ConsumerWidget {
               onChanged: null, // TODO: Implement
               secondary: const Icon(Icons.water_drop_outlined),
             ),
-          
+
           // Audio only option
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
@@ -423,7 +418,9 @@ class VideoPreviewWidget extends ConsumerWidget {
           const SizedBox(width: 16),
           Expanded(
             child: ElevatedButton(
-              onPressed: isLoading || selectedQuality == null ? null : onDownload,
+              onPressed: isLoading || selectedQuality == null
+                  ? null
+                  : onDownload,
               child: isLoading
                   ? const SizedBox(
                       width: 20,
@@ -482,7 +479,7 @@ class VideoPreviewWidget extends ConsumerWidget {
   String _formatDuration(Duration duration) {
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds % 60;
-    
+
     if (minutes > 0) {
       return '$minutes:${seconds.toString().padLeft(2, '0')}';
     } else {
@@ -505,7 +502,7 @@ class VideoPreviewWidget extends ConsumerWidget {
   String _formatDate(DateTime date) {
     final now = DateTime.now();
     final difference = now.difference(date);
-    
+
     if (difference.inDays > 365) {
       final years = (difference.inDays / 365).floor();
       return '$years year${years > 1 ? 's' : ''} ago';

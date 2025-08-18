@@ -5,11 +5,7 @@ void main() {
   testWidgets('NeruShort basic test', (WidgetTester tester) async {
     // Simple test to verify basic functionality
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: Text('NeruShort Test'),
-        ),
-      ),
+      const MaterialApp(home: Scaffold(body: Text('NeruShort Test'))),
     );
 
     // Verify the test widget is rendered

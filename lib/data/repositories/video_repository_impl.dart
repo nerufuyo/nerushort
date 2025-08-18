@@ -32,7 +32,10 @@ class VideoRepositoryImpl implements VideoRepository {
   }
 
   @override
-  Future<List<VideoQuality>> getAvailableQualities(String videoId, String platform) async {
+  Future<List<VideoQuality>> getAvailableQualities(
+    String videoId,
+    String platform,
+  ) async {
     try {
       final extractor = VideoExtractionFactory.getServiceByPlatform(platform);
       if (extractor == null) {
@@ -186,11 +189,11 @@ class VideoRepositoryImpl implements VideoRepository {
       if (!VideoExtractionFactory.isUrlSupported(url)) {
         return false;
       }
-      
+
       // Try to extract video info to validate URL
       final extractor = VideoExtractionFactory.getServiceForUrl(url);
       if (extractor == null) return false;
-      
+
       await extractor.extractVideoInfo(url);
       return true;
     } catch (e) {
@@ -203,7 +206,7 @@ class VideoRepositoryImpl implements VideoRepository {
     try {
       final extractor = VideoExtractionFactory.getServiceByPlatform(platform);
       if (extractor == null) return null;
-      
+
       // This would need extractVideoInfoById method
       // For now, return null
       return null;

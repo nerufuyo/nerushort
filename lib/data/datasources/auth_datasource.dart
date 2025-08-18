@@ -7,7 +7,11 @@ import '../models/user_model.dart';
 /// Authentication data source interface
 abstract class AuthDataSource {
   Future<domain.User> login(String email, String password);
-  Future<domain.User> register(String email, String password, String? displayName);
+  Future<domain.User> register(
+    String email,
+    String password,
+    String? displayName,
+  );
   Future<void> logout();
   Future<void> sendPasswordReset(String email);
   Future<domain.User?> getCurrentUser();
@@ -52,7 +56,11 @@ class SupabaseAuthDataSource implements AuthDataSource {
   }
 
   @override
-  Future<domain.User> register(String email, String password, String? displayName) async {
+  Future<domain.User> register(
+    String email,
+    String password,
+    String? displayName,
+  ) async {
     try {
       final response = await _client.auth.signUp(
         email: email,
@@ -146,7 +154,7 @@ class SupabaseAuthDataSource implements AuthDataSource {
   Future<domain.User> refreshSession() async {
     try {
       final response = await _client.auth.refreshSession();
-      
+
       if (response.user == null) {
         throw const AuthenticationError(
           message: 'Session refresh failed',
@@ -223,7 +231,7 @@ class SupabaseAuthDataSource implements AuthDataSource {
   Future<domain.User> _createUserProfile(User user, String? displayName) async {
     try {
       final now = DateTime.now();
-      
+
       // Create user record
       await _client.from(SupabaseConfig.usersTable).insert({
         'id': user.id,
@@ -282,10 +290,7 @@ class SupabaseAuthDataSource implements AuthDataSource {
             code: 'EMAIL_EXISTS',
           );
         }
-        return AuthenticationError(
-          message: e.message,
-          code: 'AUTH_ERROR',
-        );
+        return AuthenticationError(message: e.message, code: 'AUTH_ERROR');
       case '422':
         return const ValidationError(
           message: 'Invalid email format',

@@ -14,10 +14,10 @@ class PremiumFeatureService {
     try {
       final user = await _userRepository.getCurrentUser();
       if (user == null) return false;
-      
+
       // Premium users get unlimited HD access
       if (user.isPremium) return true;
-      
+
       // Free users get limited HD downloads
       final usage = await _userRepository.getUserUsage();
       return usage.downloadsRemaining > 0;
@@ -31,10 +31,10 @@ class PremiumFeatureService {
     try {
       final user = await _userRepository.getCurrentUser();
       if (user == null) return false;
-      
+
       // Premium users get unlimited watermark removal
       if (user.isPremium) return true;
-      
+
       // Free users get limited watermark removal attempts
       final usage = await _userRepository.getUserUsage();
       return usage.editsRemaining > 0;
@@ -48,10 +48,10 @@ class PremiumFeatureService {
     try {
       final user = await _userRepository.getCurrentUser();
       if (user == null) return false;
-      
+
       // Premium users get unlimited trimming
       if (user.isPremium) return true;
-      
+
       // Free users get limited trimming attempts
       final usage = await _userRepository.getUserUsage();
       return usage.editsRemaining > 0;
@@ -65,12 +65,12 @@ class PremiumFeatureService {
     try {
       final user = await _userRepository.getCurrentUser();
       if (user == null) return true;
-      
+
       // Premium users don't need to watch ads
       if (user.isPremium) return false;
-      
+
       final usage = await _userRepository.getUserUsage();
-      
+
       switch (feature) {
         case PremiumFeature.hdDownload:
           return usage.downloadsRemaining <= 0;
@@ -107,41 +107,44 @@ class PremiumFeatureService {
       if (user.isPremium) return;
 
       final usage = await _userRepository.getUserUsage();
-      
+
       switch (feature) {
         case PremiumFeature.hdDownload:
           if (usage.downloadsRemaining <= 0) {
             if (throwError) {
               throw const QuotaExceededError(
-                message: 'HD download quota exceeded. Watch an ad or upgrade to premium.',
+                message:
+                    'HD download quota exceeded. Watch an ad or upgrade to premium.',
                 code: 'HD_QUOTA_EXCEEDED',
               );
             }
           }
           break;
-          
+
         case PremiumFeature.watermarkRemoval:
           if (usage.editsRemaining <= 0) {
             if (throwError) {
               throw const QuotaExceededError(
-                message: 'Watermark removal quota exceeded. Watch an ad or upgrade to premium.',
+                message:
+                    'Watermark removal quota exceeded. Watch an ad or upgrade to premium.',
                 code: 'WATERMARK_QUOTA_EXCEEDED',
               );
             }
           }
           break;
-          
+
         case PremiumFeature.videoTrimming:
           if (usage.editsRemaining <= 0) {
             if (throwError) {
               throw const QuotaExceededError(
-                message: 'Video editing quota exceeded. Watch an ad or upgrade to premium.',
+                message:
+                    'Video editing quota exceeded. Watch an ad or upgrade to premium.',
                 code: 'EDIT_QUOTA_EXCEEDED',
               );
             }
           }
           break;
-          
+
         case PremiumFeature.unlimitedDownloads:
           if (throwError) {
             throw const QuotaExceededError(
@@ -167,12 +170,12 @@ class PremiumFeatureService {
     try {
       final user = await _userRepository.getCurrentUser();
       if (user == null) return 0;
-      
+
       // Premium users have unlimited quota
       if (user.isPremium) return -1; // -1 indicates unlimited
-      
+
       final usage = await _userRepository.getUserUsage();
-      
+
       switch (feature) {
         case PremiumFeature.hdDownload:
         case PremiumFeature.unlimitedDownloads:
@@ -191,10 +194,10 @@ class PremiumFeatureService {
     try {
       final user = await _userRepository.getCurrentUser();
       if (user == null || user.isPremium) return;
-      
+
       final usage = await _userRepository.getUserUsage();
       UserUsage updatedUsage;
-      
+
       switch (feature) {
         case PremiumFeature.hdDownload:
         case PremiumFeature.unlimitedDownloads:
@@ -209,7 +212,7 @@ class PremiumFeatureService {
           );
           break;
       }
-      
+
       await _userRepository.updateUsage(updatedUsage);
     } catch (e) {
       // Log error but don't throw - quota consumption failure shouldn't block usage
@@ -221,10 +224,10 @@ class PremiumFeatureService {
     try {
       final user = await _userRepository.getCurrentUser();
       if (user == null || user.isPremium) return;
-      
+
       final usage = await _userRepository.getUserUsage();
       UserUsage updatedUsage;
-      
+
       // Restore 1 unit of quota after watching ad
       switch (feature) {
         case PremiumFeature.hdDownload:
@@ -240,7 +243,7 @@ class PremiumFeatureService {
           );
           break;
       }
-      
+
       await _userRepository.updateUsage(updatedUsage);
     } catch (e) {
       throw NetworkError(

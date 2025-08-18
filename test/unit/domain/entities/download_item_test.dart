@@ -45,7 +45,10 @@ void main() {
       expect(testDownloadItem.id, isNotEmpty);
       expect(testDownloadItem.videoInfo, equals(testVideoInfo));
       expect(testDownloadItem.selectedQuality, equals(testQuality));
-      expect(testDownloadItem.downloadPath, equals('/downloads/test_video.mp4'));
+      expect(
+        testDownloadItem.downloadPath,
+        equals('/downloads/test_video.mp4'),
+      );
       expect(testDownloadItem.status, equals(DownloadStatus.pending));
       expect(testDownloadItem.progress, equals(0.0));
       expect(testDownloadItem.downloadedBytes, equals(0));
@@ -121,11 +124,15 @@ void main() {
       expect(slowItem.formattedSpeed, equals('500 B/s'));
 
       // Test kilobytes per second
-      final mediumItem = testDownloadItem.copyWith(downloadSpeed: 1536); // 1.5 KB/s
+      final mediumItem = testDownloadItem.copyWith(
+        downloadSpeed: 1536,
+      ); // 1.5 KB/s
       expect(mediumItem.formattedSpeed, equals('1.5 KB/s'));
 
       // Test megabytes per second
-      final fastItem = testDownloadItem.copyWith(downloadSpeed: 2097152); // 2 MB/s
+      final fastItem = testDownloadItem.copyWith(
+        downloadSpeed: 2097152,
+      ); // 2 MB/s
       expect(fastItem.formattedSpeed, equals('2.0 MB/s'));
     });
 
@@ -181,7 +188,10 @@ void main() {
       expect(updatedItem.downloadSpeed, equals(1048576));
       expect(updatedItem.startedAt, isNotNull);
       expect(updatedItem.id, equals(testDownloadItem.id)); // Unchanged
-      expect(updatedItem.videoInfo, equals(testDownloadItem.videoInfo)); // Unchanged
+      expect(
+        updatedItem.videoInfo,
+        equals(testDownloadItem.videoInfo),
+      ); // Unchanged
     });
 
     test('should handle processing status correctly', () {
@@ -220,9 +230,15 @@ void main() {
         removeWatermark: false,
         options: DownloadOptions.defaultOptions(),
       );
-      
-      expect(testDownloadItem.id, isNot(equals(differentItem.id))); // Different ID
-      expect(testDownloadItem, isNot(equals(differentItem))); // Different objects
+
+      expect(
+        testDownloadItem.id,
+        isNot(equals(differentItem.id)),
+      ); // Different ID
+      expect(
+        testDownloadItem,
+        isNot(equals(differentItem)),
+      ); // Different objects
     });
 
     test('should handle error states correctly', () {

@@ -4,9 +4,11 @@ import 'package:nerushort/presentation/widgets/platform_selector.dart';
 
 void main() {
   group('PlatformSelector Widget Tests', () {
-    testWidgets('should render all supported platforms in grid mode', (WidgetTester tester) async {
+    testWidgets('should render all supported platforms in grid mode', (
+      WidgetTester tester,
+    ) async {
       SupportedPlatform? selectedPlatform;
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -34,7 +36,9 @@ void main() {
       expect(find.byType(ListView), findsNothing);
     });
 
-    testWidgets('should render platforms in compact horizontal scroll mode', (WidgetTester tester) async {
+    testWidgets('should render platforms in compact horizontal scroll mode', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -56,7 +60,9 @@ void main() {
       expect(find.text('TikTok'), findsOneWidget);
     });
 
-    testWidgets('should highlight selected platform', (WidgetTester tester) async {
+    testWidgets('should highlight selected platform', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -77,9 +83,11 @@ void main() {
       // In a real test, you'd check for visual indicators like background color
     });
 
-    testWidgets('should call onPlatformSelected when platform is tapped', (WidgetTester tester) async {
+    testWidgets('should call onPlatformSelected when platform is tapped', (
+      WidgetTester tester,
+    ) async {
       SupportedPlatform? selectedPlatform;
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -102,9 +110,11 @@ void main() {
       expect(selectedPlatform, equals(SupportedPlatform.youtube));
     });
 
-    testWidgets('should handle different platforms correctly', (WidgetTester tester) async {
+    testWidgets('should handle different platforms correctly', (
+      WidgetTester tester,
+    ) async {
       final selectedPlatforms = <SupportedPlatform>[];
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -122,10 +132,10 @@ void main() {
       // Test multiple platform selections
       await tester.tap(find.text('YouTube'));
       await tester.pump();
-      
+
       await tester.tap(find.text('TikTok'));
       await tester.pump();
-      
+
       await tester.tap(find.text('Instagram'));
       await tester.pump();
 
@@ -136,7 +146,9 @@ void main() {
       expect(selectedPlatforms, contains(SupportedPlatform.instagram));
     });
 
-    testWidgets('should display platform icons correctly', (WidgetTester tester) async {
+    testWidgets('should display platform icons correctly', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -150,10 +162,15 @@ void main() {
       );
 
       // Verify icons are displayed (check for Icon widgets)
-      expect(find.byType(Icon), findsAtLeastNWidgets(6)); // One for each platform
+      expect(
+        find.byType(Icon),
+        findsAtLeastNWidgets(6),
+      ); // One for each platform
     });
 
-    testWidgets('should be scrollable in compact mode', (WidgetTester tester) async {
+    testWidgets('should be scrollable in compact mode', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -181,7 +198,9 @@ void main() {
       expect(find.byType(PlatformSelector), findsOneWidget);
     });
 
-    testWidgets('should handle empty state gracefully', (WidgetTester tester) async {
+    testWidgets('should handle empty state gracefully', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -210,7 +229,11 @@ void main() {
 
         for (final url in youtubeUrls) {
           final platform = PlatformDetector.detectPlatform(url);
-          expect(platform, equals(SupportedPlatform.youtube), reason: 'Failed for URL: $url');
+          expect(
+            platform,
+            equals(SupportedPlatform.youtube),
+            reason: 'Failed for URL: $url',
+          );
         }
       });
 
@@ -223,7 +246,11 @@ void main() {
 
         for (final url in tiktokUrls) {
           final platform = PlatformDetector.detectPlatform(url);
-          expect(platform, equals(SupportedPlatform.tiktok), reason: 'Failed for URL: $url');
+          expect(
+            platform,
+            equals(SupportedPlatform.tiktok),
+            reason: 'Failed for URL: $url',
+          );
         }
       });
 
@@ -236,7 +263,11 @@ void main() {
 
         for (final url in instagramUrls) {
           final platform = PlatformDetector.detectPlatform(url);
-          expect(platform, equals(SupportedPlatform.instagram), reason: 'Failed for URL: $url');
+          expect(
+            platform,
+            equals(SupportedPlatform.instagram),
+            reason: 'Failed for URL: $url',
+          );
         }
       });
 
@@ -249,7 +280,11 @@ void main() {
 
         for (final url in redditUrls) {
           final platform = PlatformDetector.detectPlatform(url);
-          expect(platform, equals(SupportedPlatform.reddit), reason: 'Failed for URL: $url');
+          expect(
+            platform,
+            equals(SupportedPlatform.reddit),
+            reason: 'Failed for URL: $url',
+          );
         }
       });
 
@@ -262,7 +297,11 @@ void main() {
 
         for (final url in twitterUrls) {
           final platform = PlatformDetector.detectPlatform(url);
-          expect(platform, equals(SupportedPlatform.twitter), reason: 'Failed for URL: $url');
+          expect(
+            platform,
+            equals(SupportedPlatform.twitter),
+            reason: 'Failed for URL: $url',
+          );
         }
       });
 
@@ -275,7 +314,11 @@ void main() {
 
         for (final url in facebookUrls) {
           final platform = PlatformDetector.detectPlatform(url);
-          expect(platform, equals(SupportedPlatform.facebook), reason: 'Failed for URL: $url');
+          expect(
+            platform,
+            equals(SupportedPlatform.facebook),
+            reason: 'Failed for URL: $url',
+          );
         }
       });
 
@@ -296,16 +339,26 @@ void main() {
 
       test('should handle edge cases correctly', () {
         // Test case sensitivity
-        expect(PlatformDetector.detectPlatform('HTTPS://YOUTUBE.COM/WATCH?V=ABC123'), 
-               equals(SupportedPlatform.youtube));
-        
+        expect(
+          PlatformDetector.detectPlatform('HTTPS://YOUTUBE.COM/WATCH?V=ABC123'),
+          equals(SupportedPlatform.youtube),
+        );
+
         // Test with query parameters
-        expect(PlatformDetector.detectPlatform('https://youtube.com/watch?v=abc123&t=30s'), 
-               equals(SupportedPlatform.youtube));
-        
+        expect(
+          PlatformDetector.detectPlatform(
+            'https://youtube.com/watch?v=abc123&t=30s',
+          ),
+          equals(SupportedPlatform.youtube),
+        );
+
         // Test with fragments
-        expect(PlatformDetector.detectPlatform('https://instagram.com/p/abc123/#hashtag'), 
-               equals(SupportedPlatform.instagram));
+        expect(
+          PlatformDetector.detectPlatform(
+            'https://instagram.com/p/abc123/#hashtag',
+          ),
+          equals(SupportedPlatform.instagram),
+        );
       });
     });
   });

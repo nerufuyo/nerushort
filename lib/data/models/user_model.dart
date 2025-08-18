@@ -9,7 +9,7 @@ part 'user_model.g.dart';
 @freezed
 class UserModel with _$UserModel {
   const UserModel._();
-  
+
   const factory UserModel({
     required String id,
     required String email,
@@ -22,7 +22,8 @@ class UserModel with _$UserModel {
     required UserUsageModel usage,
   }) = _UserModel;
 
-  factory UserModel.fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
+  factory UserModel.fromJson(Map<String, dynamic> json) =>
+      _$UserModelFromJson(json);
 
   /// Convert to domain entity
   User toEntity() {
@@ -58,7 +59,7 @@ class UserModel with _$UserModel {
 @freezed
 class UserPreferencesModel with _$UserPreferencesModel {
   const UserPreferencesModel._();
-  
+
   const factory UserPreferencesModel({
     required String language,
     required String theme,
@@ -66,10 +67,11 @@ class UserPreferencesModel with _$UserPreferencesModel {
     @JsonKey(name: 'download_location') required String downloadLocation,
     @JsonKey(name: 'auto_cleanup') required bool autoCleanup,
     @JsonKey(name: 'default_quality') required String defaultQuality,
-    @JsonKey(name: 'remove_watermark_by_default') required bool removeWatermarkByDefault,
+    @JsonKey(name: 'remove_watermark_by_default')
+    required bool removeWatermarkByDefault,
   }) = _UserPreferencesModel;
 
-  factory UserPreferencesModel.fromJson(Map<String, dynamic> json) => 
+  factory UserPreferencesModel.fromJson(Map<String, dynamic> json) =>
       _$UserPreferencesModelFromJson(json);
 
   /// Convert to domain entity
@@ -102,7 +104,7 @@ class UserPreferencesModel with _$UserPreferencesModel {
 @freezed
 class UserUsageModel with _$UserUsageModel {
   const UserUsageModel._();
-  
+
   const factory UserUsageModel({
     @JsonKey(name: 'downloads_count') required int downloadsCount,
     @JsonKey(name: 'edits_count') required int editsCount,
@@ -112,7 +114,7 @@ class UserUsageModel with _$UserUsageModel {
     @JsonKey(name: 'is_trial_active') required bool isTrialActive,
   }) = _UserUsageModel;
 
-  factory UserUsageModel.fromJson(Map<String, dynamic> json) => 
+  factory UserUsageModel.fromJson(Map<String, dynamic> json) =>
       _$UserUsageModelFromJson(json);
 
   /// Convert to domain entity

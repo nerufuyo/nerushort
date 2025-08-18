@@ -62,10 +62,8 @@ class AdRewardNotifier extends StateNotifier<List<AdReward>> {
   List<AdReward> getRecentRewards() {
     final now = DateTime.now();
     final yesterday = now.subtract(const Duration(hours: 24));
-    
-    return state
-        .where((reward) => reward.timestamp.isAfter(yesterday))
-        .toList()
+
+    return state.where((reward) => reward.timestamp.isAfter(yesterday)).toList()
       ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
   }
 
@@ -73,17 +71,18 @@ class AdRewardNotifier extends StateNotifier<List<AdReward>> {
   bool hasEarnedRewardToday(String type) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    
-    return state.any((reward) => 
-        reward.type == type && 
-        reward.timestamp.isAfter(today));
+
+    return state.any(
+      (reward) => reward.type == type && reward.timestamp.isAfter(today),
+    );
   }
 }
 
 /// Provider for ad rewards state management
-final adRewardNotifierProvider = StateNotifierProvider<AdRewardNotifier, List<AdReward>>((ref) {
-  return AdRewardNotifier();
-});
+final adRewardNotifierProvider =
+    StateNotifierProvider<AdRewardNotifier, List<AdReward>>((ref) {
+      return AdRewardNotifier();
+    });
 
 /// Provider for total download quota from ads
 final adDownloadQuotaProvider = Provider<int>((ref) {
@@ -226,7 +225,7 @@ class AdInteractionUseCase {
 
     final limit = maxAdsPerDay[rewardType] ?? 5;
     final todayCount = _getTodayRewardCount(rewardType);
-    
+
     return todayCount < limit && _adService.canWatchRewardedAd();
   }
 
@@ -234,11 +233,12 @@ class AdInteractionUseCase {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final rewards = _ref.read(adRewardNotifierProvider);
-    
+
     return rewards
-        .where((reward) => 
-            reward.type == rewardType && 
-            reward.timestamp.isAfter(today))
+        .where(
+          (reward) =>
+              reward.type == rewardType && reward.timestamp.isAfter(today),
+        )
         .length;
   }
 }

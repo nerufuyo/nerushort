@@ -28,10 +28,14 @@ class AdService {
   static const Duration adCooldown = Duration(minutes: 1);
 
   // Stream controllers for ad events
-  final StreamController<bool> _bannerAdStateController = StreamController<bool>.broadcast();
-  final StreamController<bool> _interstitialAdStateController = StreamController<bool>.broadcast();
-  final StreamController<bool> _rewardedAdStateController = StreamController<bool>.broadcast();
-  final StreamController<AdReward> _adRewardController = StreamController<AdReward>.broadcast();
+  final StreamController<bool> _bannerAdStateController =
+      StreamController<bool>.broadcast();
+  final StreamController<bool> _interstitialAdStateController =
+      StreamController<bool>.broadcast();
+  final StreamController<bool> _rewardedAdStateController =
+      StreamController<bool>.broadcast();
+  final StreamController<AdReward> _adRewardController =
+      StreamController<AdReward>.broadcast();
 
   // Getters for ad states
   bool get isBannerAdLoaded => _isBannerAdLoaded;
@@ -52,14 +56,16 @@ class AdService {
       }
 
       await MobileAds.instance.initialize();
-      
+
       // Set request configuration for better ad targeting
       final RequestConfiguration requestConfiguration = RequestConfiguration(
-        testDeviceIds: EnvironmentConfig.isDevelopment ? ['YOUR_TEST_DEVICE_ID'] : null,
+        testDeviceIds: EnvironmentConfig.isDevelopment
+            ? ['YOUR_TEST_DEVICE_ID']
+            : null,
         tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
         tagForUnderAgeOfConsent: TagForUnderAgeOfConsent.no,
       );
-      
+
       await MobileAds.instance.updateRequestConfiguration(requestConfiguration);
 
       // Pre-load ads
@@ -68,7 +74,6 @@ class AdService {
         _loadInterstitialAd(),
         _loadRewardedAd(),
       ]);
-
     } catch (e) {
       throw Exception('Failed to initialize AdMob: ${e.toString()}');
     }
@@ -91,7 +96,7 @@ class AdService {
             _bannerAdStateController.add(false);
             ad.dispose();
             _bannerAd = null;
-            
+
             // Retry loading after delay
             Future.delayed(const Duration(seconds: 30), () {
               if (!_isBannerAdLoaded) {
@@ -131,34 +136,35 @@ class AdService {
 
             // Set full screen callback
             _interstitialAd!.setImmersiveMode(true);
-            _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
-              onAdShowedFullScreenContent: (ad) {
-                // Ad showed
-              },
-              onAdDismissedFullScreenContent: (ad) {
-                ad.dispose();
-                _interstitialAd = null;
-                _isInterstitialAdLoaded = false;
-                _interstitialAdStateController.add(false);
-                
-                // Pre-load next interstitial ad
-                _loadInterstitialAd();
-              },
-              onAdFailedToShowFullScreenContent: (ad, error) {
-                ad.dispose();
-                _interstitialAd = null;
-                _isInterstitialAdLoaded = false;
-                _interstitialAdStateController.add(false);
-                
-                // Retry loading
-                _loadInterstitialAd();
-              },
-            );
+            _interstitialAd!.fullScreenContentCallback =
+                FullScreenContentCallback(
+                  onAdShowedFullScreenContent: (ad) {
+                    // Ad showed
+                  },
+                  onAdDismissedFullScreenContent: (ad) {
+                    ad.dispose();
+                    _interstitialAd = null;
+                    _isInterstitialAdLoaded = false;
+                    _interstitialAdStateController.add(false);
+
+                    // Pre-load next interstitial ad
+                    _loadInterstitialAd();
+                  },
+                  onAdFailedToShowFullScreenContent: (ad, error) {
+                    ad.dispose();
+                    _interstitialAd = null;
+                    _isInterstitialAdLoaded = false;
+                    _interstitialAdStateController.add(false);
+
+                    // Retry loading
+                    _loadInterstitialAd();
+                  },
+                );
           },
           onAdFailedToLoad: (error) {
             _isInterstitialAdLoaded = false;
             _interstitialAdStateController.add(false);
-            
+
             // Retry loading after delay
             Future.delayed(const Duration(seconds: 30), () {
               if (!_isInterstitialAdLoaded) {
@@ -198,7 +204,7 @@ class AdService {
                 _rewardedAd = null;
                 _isRewardedAdLoaded = false;
                 _rewardedAdStateController.add(false);
-                
+
                 // Pre-load next rewarded ad
                 _loadRewardedAd();
               },
@@ -207,7 +213,7 @@ class AdService {
                 _rewardedAd = null;
                 _isRewardedAdLoaded = false;
                 _rewardedAdStateController.add(false);
-                
+
                 // Retry loading
                 _loadRewardedAd();
               },
@@ -216,7 +222,7 @@ class AdService {
           onAdFailedToLoad: (error) {
             _isRewardedAdLoaded = false;
             _rewardedAdStateController.add(false);
-            
+
             // Retry loading after delay
             Future.delayed(const Duration(seconds: 30), () {
               if (!_isRewardedAdLoaded) {
@@ -237,7 +243,7 @@ class AdService {
   Future<bool> showInterstitialAd() async {
     try {
       // Check cooldown
-      if (_lastInterstitialShown != null && 
+      if (_lastInterstitialShown != null &&
           DateTime.now().difference(_lastInterstitialShown!) < adCooldown) {
         return false;
       }
@@ -259,7 +265,7 @@ class AdService {
   Future<bool> showRewardedAd() async {
     try {
       // Check cooldown
-      if (_lastRewardedShown != null && 
+      if (_lastRewardedShown != null &&
           DateTime.now().difference(_lastRewardedShown!) < adCooldown) {
         return false;
       }
@@ -309,18 +315,18 @@ class AdService {
   /// Check if user can watch rewarded ad (respecting cooldown)
   bool canWatchRewardedAd() {
     if (!_isRewardedAdLoaded) return false;
-    
+
     if (_lastRewardedShown == null) return true;
-    
+
     return DateTime.now().difference(_lastRewardedShown!) >= adCooldown;
   }
 
   /// Check if interstitial ad can be shown (respecting cooldown)
   bool canShowInterstitialAd() {
     if (!_isInterstitialAdLoaded) return false;
-    
+
     if (_lastInterstitialShown == null) return true;
-    
+
     return DateTime.now().difference(_lastInterstitialShown!) >= adCooldown;
   }
 
@@ -329,16 +335,16 @@ class AdService {
     _bannerAd?.dispose();
     _interstitialAd?.dispose();
     _rewardedAd?.dispose();
-    
+
     _bannerAdStateController.close();
     _interstitialAdStateController.close();
     _rewardedAdStateController.close();
     _adRewardController.close();
-    
+
     _bannerAd = null;
     _interstitialAd = null;
     _rewardedAd = null;
-    
+
     _isBannerAdLoaded = false;
     _isInterstitialAdLoaded = false;
     _isRewardedAdLoaded = false;

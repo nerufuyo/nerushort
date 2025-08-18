@@ -31,10 +31,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.tr('auth.login')),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(context.tr('auth.login')), centerTitle: true),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -44,15 +41,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 32),
-                
+
                 // App logo placeholder
-                const Icon(
-                  Icons.video_library,
-                  size: 80,
-                  color: Colors.indigo,
-                ),
+                const Icon(Icons.video_library, size: 80, color: Colors.indigo),
                 const SizedBox(height: 16),
-                
+
                 Text(
                   'NeruShort',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -62,16 +55,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                
+
                 Text(
                   context.tr('app.tagline'),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 48),
-                
+
                 // Email field
                 TextFormField(
                   controller: _emailController,
@@ -85,14 +78,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     if (value == null || value.isEmpty) {
                       return context.tr('auth.emailRequired');
                     }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                    if (!RegExp(
+                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                    ).hasMatch(value)) {
                       return context.tr('auth.invalidEmail');
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Password field
                 TextFormField(
                   controller: _passwordController,
@@ -101,7 +96,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     labelText: context.tr('auth.password'),
                     prefixIcon: const Icon(Icons.lock),
                     suffixIcon: IconButton(
-                      icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off),
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                      ),
                       onPressed: () {
                         setState(() {
                           _obscurePassword = !_obscurePassword;
@@ -118,7 +117,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   },
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Login button
                 ElevatedButton(
                   onPressed: _isLoading ? null : _handleLogin,
@@ -140,14 +139,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Forgot password
                 TextButton(
                   onPressed: _handleForgotPassword,
                   child: Text(context.tr('auth.forgotPassword')),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Register link
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -220,9 +219,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     try {
       final authUseCase = ref.read(authUseCaseProvider);
       await authUseCase.sendPasswordReset(_emailController.text.trim());
-      
+
       if (mounted) {
-        _showSuccessSnackBar('Password reset email sent. Please check your inbox.');
+        _showSuccessSnackBar(
+          'Password reset email sent. Please check your inbox.',
+        );
       }
     } on AppError catch (e) {
       if (mounted) {
@@ -230,15 +231,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
     } catch (e) {
       if (mounted) {
-        _showErrorSnackBar('Failed to send password reset email. Please try again.');
+        _showErrorSnackBar(
+          'Failed to send password reset email. Please try again.',
+        );
       }
     }
   }
 
   void _navigateToRegister() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const RegisterPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const RegisterPage()));
   }
 
   void _showErrorSnackBar(String message) {

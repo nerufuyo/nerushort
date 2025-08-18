@@ -23,9 +23,9 @@ class BetaTestingService {
       await _checkIfBetaBuild();
       await _collectDeviceInfo();
       await _generateTesterId();
-      
+
       _isInitialized = true;
-      
+
       if (kDebugMode) {
         print('✅ BetaTestingService initialized successfully');
         print('📱 Is Beta Build: $_isBetaBuild');
@@ -42,13 +42,13 @@ class BetaTestingService {
   Future<void> _checkIfBetaBuild() async {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
-      
+
       // Check if this is a beta build based on build signature or version
-      _isBetaBuild = packageInfo.buildSignature.contains('beta') ||
-                    packageInfo.version.contains('beta') ||
-                    packageInfo.buildNumber.contains('beta') ||
-                    kDebugMode; // Consider debug builds as beta
-                    
+      _isBetaBuild =
+          packageInfo.buildSignature.contains('beta') ||
+          packageInfo.version.contains('beta') ||
+          packageInfo.buildNumber.contains('beta') ||
+          kDebugMode; // Consider debug builds as beta
     } catch (e) {
       _isBetaBuild = kDebugMode; // Default to debug mode status
       if (kDebugMode) {
@@ -64,8 +64,9 @@ class BetaTestingService {
       final deviceId = _deviceInfo?['deviceId'] ?? 'unknown';
       final appVersion = _deviceInfo?['appVersion'] ?? '1.0.0';
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      
-      _testerId = 'tester_${deviceId}_${appVersion}_$timestamp'.hashCode.toString();
+
+      _testerId = 'tester_${deviceId}_${appVersion}_$timestamp'.hashCode
+          .toString();
     } catch (e) {
       _testerId = 'tester_unknown_${DateTime.now().millisecondsSinceEpoch}';
       if (kDebugMode) {
@@ -79,7 +80,7 @@ class BetaTestingService {
     try {
       final deviceInfo = DeviceInfoPlugin();
       final packageInfo = await PackageInfo.fromPlatform();
-      
+
       if (Platform.isAndroid) {
         final androidInfo = await deviceInfo.androidInfo;
         _deviceInfo = {
@@ -123,12 +124,12 @@ class BetaTestingService {
       // In a real implementation, this would check your backend for updates
       // For now, we'll simulate the check
       final hasUpdate = await _simulateUpdateCheck();
-      
+
       if (hasUpdate) {
         if (kDebugMode) {
           print('🔄 Beta update available (simulated)');
         }
-        
+
         // Log the update check event
         await logBetaEvent(
           event: 'beta_update_available',
@@ -146,7 +147,7 @@ class BetaTestingService {
   Future<bool> _simulateUpdateCheck() async {
     // Simulate network delay
     await Future.delayed(const Duration(seconds: 1));
-    
+
     // Return false for now (no updates available)
     return false;
   }
@@ -174,7 +175,7 @@ class BetaTestingService {
 
       // Send feedback to your backend or analytics service
       await _sendFeedbackToBackend(feedbackData);
-      
+
       if (kDebugMode) {
         print('📤 Feedback submitted: ${jsonEncode(feedbackData)}');
       }
@@ -189,10 +190,12 @@ class BetaTestingService {
   Future<void> _sendFeedbackToBackend(Map<String, dynamic> feedbackData) async {
     // Implement your feedback submission logic here
     // This could be sent to Supabase, Firebase, or your custom backend
-    
+
     // For now, we'll just log it
     if (kDebugMode) {
-      print('📊 Feedback data prepared for backend: ${jsonEncode(feedbackData)}');
+      print(
+        '📊 Feedback data prepared for backend: ${jsonEncode(feedbackData)}',
+      );
     }
   }
 

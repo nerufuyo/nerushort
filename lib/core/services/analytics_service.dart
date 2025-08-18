@@ -28,40 +28,57 @@ class AnalyticsService {
 
       // Enable crash collection in release mode
       await _crashlytics.setCrashlyticsCollectionEnabled(!kDebugMode);
-      
+
       // Set custom keys for crash reporting
       await _crashlytics.setCustomKey('app_version', '1.0.0');
-      await _crashlytics.setCustomKey('build_mode', kDebugMode ? 'debug' : 'release');
+      await _crashlytics.setCustomKey(
+        'build_mode',
+        kDebugMode ? 'debug' : 'release',
+      );
 
       // Enable performance monitoring
       await _performance.setPerformanceCollectionEnabled(!kDebugMode);
 
       _isInitialized = true;
-      
-      // Log initialization
-      await logEvent('analytics_initialized', parameters: {
-        'timestamp': DateTime.now().toIso8601String(),
-        'debug_mode': kDebugMode,
-      });
 
-      LogService.info('Analytics service initialized successfully', tag: 'AnalyticsService');
+      // Log initialization
+      await logEvent(
+        'analytics_initialized',
+        parameters: {
+          'timestamp': DateTime.now().toIso8601String(),
+          'debug_mode': kDebugMode,
+        },
+      );
+
+      LogService.info(
+        'Analytics service initialized successfully',
+        tag: 'AnalyticsService',
+      );
     } catch (e) {
-      LogService.error('Error initializing analytics', tag: 'AnalyticsService', error: e);
+      LogService.error(
+        'Error initializing analytics',
+        tag: 'AnalyticsService',
+        error: e,
+      );
       // Don't throw - analytics failure shouldn't break the app
     }
   }
 
   /// Log custom events for user behavior tracking
-  Future<void> logEvent(String eventName, {Map<String, Object>? parameters}) async {
+  Future<void> logEvent(
+    String eventName, {
+    Map<String, Object>? parameters,
+  }) async {
     if (!_isInitialized) return;
 
     try {
-      await _analytics.logEvent(
-        name: eventName,
-        parameters: parameters,
-      );
+      await _analytics.logEvent(name: eventName, parameters: parameters);
     } catch (e) {
-      LogService.error('Error logging event $eventName', tag: 'AnalyticsService', error: e);
+      LogService.error(
+        'Error logging event $eventName',
+        tag: 'AnalyticsService',
+        error: e,
+      );
     }
   }
 
@@ -75,7 +92,11 @@ class AnalyticsService {
         screenClass: screenClass ?? screenName,
       );
     } catch (e) {
-      LogService.error('Error logging screen view $screenName', tag: 'AnalyticsService', error: e);
+      LogService.error(
+        'Error logging screen view $screenName',
+        tag: 'AnalyticsService',
+        error: e,
+      );
     }
   }
 
@@ -86,7 +107,11 @@ class AnalyticsService {
     try {
       await _analytics.setUserProperty(name: name, value: value);
     } catch (e) {
-      LogService.error('Error setting user property $name', tag: 'AnalyticsService', error: e);
+      LogService.error(
+        'Error setting user property $name',
+        tag: 'AnalyticsService',
+        error: e,
+      );
     }
   }
 
@@ -98,7 +123,11 @@ class AnalyticsService {
       await _analytics.setUserId(id: userId);
       await _crashlytics.setUserIdentifier(userId);
     } catch (e) {
-      LogService.error('Error setting user ID', tag: 'AnalyticsService', error: e);
+      LogService.error(
+        'Error setting user ID',
+        tag: 'AnalyticsService',
+        error: e,
+      );
     }
   }
 
@@ -110,14 +139,17 @@ class AnalyticsService {
     bool isHd = false,
     bool removeWatermark = false,
   }) async {
-    await logEvent('download_started', parameters: {
-      'platform': platform,
-      'quality': quality,
-      'video_id': videoId,
-      'is_hd': isHd,
-      'remove_watermark': removeWatermark,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'download_started',
+      parameters: {
+        'platform': platform,
+        'quality': quality,
+        'video_id': videoId,
+        'is_hd': isHd,
+        'remove_watermark': removeWatermark,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
   }
 
   /// Log download completion
@@ -130,16 +162,19 @@ class AnalyticsService {
     bool isHd = false,
     bool removeWatermark = false,
   }) async {
-    await logEvent('download_completed', parameters: {
-      'platform': platform,
-      'quality': quality,
-      'video_id': videoId,
-      'file_size_mb': (fileSizeBytes / (1024 * 1024)).round(),
-      'duration_seconds': durationSeconds,
-      'is_hd': isHd,
-      'remove_watermark': removeWatermark,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'download_completed',
+      parameters: {
+        'platform': platform,
+        'quality': quality,
+        'video_id': videoId,
+        'file_size_mb': (fileSizeBytes / (1024 * 1024)).round(),
+        'duration_seconds': durationSeconds,
+        'is_hd': isHd,
+        'remove_watermark': removeWatermark,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
   }
 
   /// Log download failures
@@ -150,14 +185,17 @@ class AnalyticsService {
     required String errorType,
     required String errorMessage,
   }) async {
-    await logEvent('download_failed', parameters: {
-      'platform': platform,
-      'quality': quality,
-      'video_id': videoId,
-      'error_type': errorType,
-      'error_message': errorMessage,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'download_failed',
+      parameters: {
+        'platform': platform,
+        'quality': quality,
+        'video_id': videoId,
+        'error_type': errorType,
+        'error_message': errorMessage,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
 
     // Also log to crashlytics for detailed error tracking
     await _crashlytics.recordError(
@@ -179,12 +217,15 @@ class AnalyticsService {
     required String videoId,
     required int videoDurationSeconds,
   }) async {
-    await logEvent('video_editing_started', parameters: {
-      'operation': operation,
-      'video_id': videoId,
-      'video_duration_seconds': videoDurationSeconds,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'video_editing_started',
+      parameters: {
+        'operation': operation,
+        'video_id': videoId,
+        'video_duration_seconds': videoDurationSeconds,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
   }
 
   /// Log premium feature usage
@@ -193,12 +234,15 @@ class AnalyticsService {
     required String userTier,
     bool isTrialUse = false,
   }) async {
-    await logEvent('premium_feature_used', parameters: {
-      'feature_name': featureName,
-      'user_tier': userTier,
-      'is_trial_use': isTrialUse,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'premium_feature_used',
+      parameters: {
+        'feature_name': featureName,
+        'user_tier': userTier,
+        'is_trial_use': isTrialUse,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
   }
 
   /// Log ad viewing events
@@ -207,12 +251,15 @@ class AnalyticsService {
     required String placement,
     bool isRewarded = false,
   }) async {
-    await logEvent('ad_viewed', parameters: {
-      'ad_type': adType,
-      'placement': placement,
-      'is_rewarded': isRewarded,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'ad_viewed',
+      parameters: {
+        'ad_type': adType,
+        'placement': placement,
+        'is_rewarded': isRewarded,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
   }
 
   /// Log subscription events
@@ -240,12 +287,15 @@ class AnalyticsService {
     required double value,
     String? unit,
   }) async {
-    await logEvent('performance_metric', parameters: {
-      'metric_name': metricName,
-      'value': value,
-      'unit': unit ?? '',
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'performance_metric',
+      parameters: {
+        'metric_name': metricName,
+        'value': value,
+        'unit': unit ?? '',
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
   }
 
   /// Log app startup performance
@@ -253,11 +303,14 @@ class AnalyticsService {
     required int startupTimeMs,
     required String startupType, // cold, warm, hot
   }) async {
-    await logEvent('app_startup', parameters: {
-      'startup_time_ms': startupTimeMs,
-      'startup_type': startupType,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'app_startup',
+      parameters: {
+        'startup_time_ms': startupTimeMs,
+        'startup_type': startupType,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
   }
 
   /// Create and start a performance trace
@@ -276,7 +329,7 @@ class AnalyticsService {
 
     try {
       final information = <DiagnosticsNode>[];
-      
+
       if (context != null) {
         for (final entry in context.entries) {
           information.add(DiagnosticsProperty(entry.key, entry.value));
@@ -290,7 +343,11 @@ class AnalyticsService {
         information: information,
       );
     } catch (e) {
-      LogService.error('Error recording crash', tag: 'AnalyticsService', error: e);
+      LogService.error(
+        'Error recording crash',
+        tag: 'AnalyticsService',
+        error: e,
+      );
     }
   }
 
@@ -301,7 +358,11 @@ class AnalyticsService {
     try {
       await _crashlytics.recordFlutterFatalError(errorDetails);
     } catch (e) {
-      LogService.error('Error recording Flutter error', tag: 'AnalyticsService', error: e);
+      LogService.error(
+        'Error recording Flutter error',
+        tag: 'AnalyticsService',
+        error: e,
+      );
     }
   }
 
@@ -312,7 +373,11 @@ class AnalyticsService {
     try {
       await _crashlytics.setCustomKey(key, value);
     } catch (e) {
-      LogService.error('Error setting crash key $key', tag: 'AnalyticsService', error: e);
+      LogService.error(
+        'Error setting crash key $key',
+        tag: 'AnalyticsService',
+        error: e,
+      );
     }
   }
 
@@ -322,12 +387,15 @@ class AnalyticsService {
     required int downloadsThisSession,
     required int editsThisSession,
   }) async {
-    await logEvent('user_engagement', parameters: {
-      'session_duration_seconds': sessionDurationSeconds,
-      'downloads_this_session': downloadsThisSession,
-      'edits_this_session': editsThisSession,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'user_engagement',
+      parameters: {
+        'session_duration_seconds': sessionDurationSeconds,
+        'downloads_this_session': downloadsThisSession,
+        'edits_this_session': editsThisSession,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
   }
 
   /// Log app configuration for debugging
@@ -338,14 +406,17 @@ class AnalyticsService {
     required String deviceModel,
     required String osVersion,
   }) async {
-    await logEvent('app_configuration', parameters: {
-      'app_version': appVersion,
-      'build_number': buildNumber,
-      'platform': platform,
-      'device_model': deviceModel,
-      'os_version': osVersion,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'app_configuration',
+      parameters: {
+        'app_version': appVersion,
+        'build_number': buildNumber,
+        'platform': platform,
+        'device_model': deviceModel,
+        'os_version': osVersion,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
 
     // Also set as user properties for better segmentation
     await setUserProperty('app_version', appVersion);
@@ -361,11 +432,14 @@ class AnalyticsService {
     required String featureName,
     required String discoveryMethod, // navigation, search, tooltip, etc.
   }) async {
-    await logEvent('feature_discovery', parameters: {
-      'feature_name': featureName,
-      'discovery_method': discoveryMethod,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    await logEvent(
+      'feature_discovery',
+      parameters: {
+        'feature_name': featureName,
+        'discovery_method': discoveryMethod,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
   }
 
   /// Log user feedback and ratings
@@ -441,7 +515,7 @@ class AnalyticsEvents {
   static const String premiumFeatureAttempted = 'premium_feature_attempted';
   static const String premiumFeatureUsed = 'premium_feature_used';
   static const String subscriptionStarted = 'subscription_started';
-  
+
   // Ads
   static const String adShown = 'ad_shown';
   static const String adClicked = 'ad_clicked';

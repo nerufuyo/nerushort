@@ -7,7 +7,12 @@ class LogService {
   static const String _tag = 'NeruShort';
 
   /// Log debug information (only in debug mode)
-  static void debug(String message, {String? tag, Object? error, StackTrace? stackTrace}) {
+  static void debug(
+    String message, {
+    String? tag,
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     if (kDebugMode) {
       developer.log(
         message,
@@ -20,7 +25,12 @@ class LogService {
   }
 
   /// Log information (in both debug and release mode)
-  static void info(String message, {String? tag, Object? error, StackTrace? stackTrace}) {
+  static void info(
+    String message, {
+    String? tag,
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     developer.log(
       message,
       name: tag ?? _tag,
@@ -31,7 +41,12 @@ class LogService {
   }
 
   /// Log warnings
-  static void warning(String message, {String? tag, Object? error, StackTrace? stackTrace}) {
+  static void warning(
+    String message, {
+    String? tag,
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     developer.log(
       message,
       name: tag ?? _tag,
@@ -42,7 +57,12 @@ class LogService {
   }
 
   /// Log errors
-  static void error(String message, {String? tag, Object? error, StackTrace? stackTrace}) {
+  static void error(
+    String message, {
+    String? tag,
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     developer.log(
       message,
       name: tag ?? _tag,
@@ -53,7 +73,12 @@ class LogService {
   }
 
   /// Log severe errors/crashes
-  static void severe(String message, {String? tag, Object? error, StackTrace? stackTrace}) {
+  static void severe(
+    String message, {
+    String? tag,
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     developer.log(
       message,
       name: tag ?? _tag,

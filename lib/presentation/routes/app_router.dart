@@ -12,27 +12,14 @@ class AppRouter extends _$AppRouter {
   @override
   List<AutoRoute> get routes => [
     // Authentication routes (start with login)
-    AutoRoute(
-      page: LoginWrapperRoute.page,
-      path: '/login',
-      initial: true,
-    ),
-    AutoRoute(
-      page: RegisterWrapperRoute.page,
-      path: '/register',
-    ),
-    
+    AutoRoute(page: LoginWrapperRoute.page, path: '/login', initial: true),
+    AutoRoute(page: RegisterWrapperRoute.page, path: '/register'),
+
     // Home route
-    AutoRoute(
-      page: HomeWrapperRoute.page,
-      path: '/home',
-    ),
-    
+    AutoRoute(page: HomeWrapperRoute.page, path: '/home'),
+
     // Wildcard route - redirect to login
-    AutoRoute(
-      path: '*',
-      page: LoginWrapperRoute.page,
-    ),
+    AutoRoute(path: '*', page: LoginWrapperRoute.page),
   ];
 }
 

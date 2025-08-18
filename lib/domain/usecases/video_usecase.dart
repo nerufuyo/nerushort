@@ -58,7 +58,8 @@ class VideoUseCase {
     final userUsage = await _userRepository.getUserUsage();
     if (userUsage.downloadsRemaining <= 0) {
       throw const QuotaExceededError(
-        message: 'Download quota exceeded. Upgrade to premium or wait for quota reset.',
+        message:
+            'Download quota exceeded. Upgrade to premium or wait for quota reset.',
         code: 'DOWNLOAD_QUOTA_EXCEEDED',
       );
     }
@@ -84,7 +85,8 @@ class VideoUseCase {
 
       if (userUsage.editsRemaining <= 0 && !currentUser.isPremium) {
         throw const QuotaExceededError(
-          message: 'Edit quota exceeded. Upgrade to premium or wait for quota reset.',
+          message:
+              'Edit quota exceeded. Upgrade to premium or wait for quota reset.',
           code: 'EDIT_QUOTA_EXCEEDED',
         );
       }
@@ -105,10 +107,7 @@ class VideoUseCase {
       return downloadItem;
     } catch (e) {
       if (e is AppError) rethrow;
-      throw DownloadError(
-        message: 'Download failed',
-        code: 'DOWNLOAD_FAILED',
-      );
+      throw DownloadError(message: 'Download failed', code: 'DOWNLOAD_FAILED');
     }
   }
 
@@ -128,7 +127,7 @@ class VideoUseCase {
         videoInfo.id,
         videoInfo.platform,
       );
-      
+
       return qualities;
     } catch (e) {
       if (e is AppError) rethrow;
@@ -290,11 +289,11 @@ class VideoUseCase {
       final currentUsage = await _userRepository.getUserUsage();
       final updatedUsage = currentUsage.copyWith(
         downloadsRemaining: currentUsage.downloadsRemaining - 1,
-        editsRemaining: usedEdit 
-            ? currentUsage.editsRemaining - 1 
+        editsRemaining: usedEdit
+            ? currentUsage.editsRemaining - 1
             : currentUsage.editsRemaining,
       );
-      
+
       await _userRepository.updateUsage(updatedUsage);
     } catch (e) {
       // Log error but don't block the download

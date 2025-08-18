@@ -44,9 +44,9 @@ class PlatformSelector extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Text(
             'Select Platform',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
         ),
         GridView.builder(
@@ -63,30 +63,35 @@ class PlatformSelector extends StatelessWidget {
           itemBuilder: (context, index) {
             final platform = SupportedPlatform.values[index];
             final isSelected = selectedPlatform == platform;
-            
+
             return GestureDetector(
               onTap: () => onPlatformSelected(platform),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: isSelected 
+                  color: isSelected
                       ? platform.color.withValues(alpha: 0.1)
                       : Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isSelected 
-                        ? platform.color 
+                    color: isSelected
+                        ? platform.color
                         : Theme.of(context).dividerColor,
                     width: isSelected ? 2 : 1,
                   ),
-                  boxShadow: isSelected ? [
-                    BoxShadow(
-                      color: platform.color.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ] : null,
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: platform.color.withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Row(
                   children: [
@@ -101,7 +106,9 @@ class PlatformSelector extends StatelessWidget {
                         platform.displayName,
                         style: TextStyle(
                           color: isSelected ? platform.color : null,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                           fontSize: 14,
                         ),
                         overflow: TextOverflow.ellipsis,
@@ -127,7 +134,7 @@ class PlatformSelector extends StatelessWidget {
         itemBuilder: (context, index) {
           final platform = SupportedPlatform.values[index];
           final isSelected = selectedPlatform == platform;
-          
+
           return GestureDetector(
             onTap: () => onPlatformSelected(platform),
             child: AnimatedContainer(
@@ -135,13 +142,13 @@ class PlatformSelector extends StatelessWidget {
               margin: const EdgeInsets.only(right: 12),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected 
+                color: isSelected
                     ? platform.color.withValues(alpha: 0.1)
                     : Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(
-                  color: isSelected 
-                      ? platform.color 
+                  color: isSelected
+                      ? platform.color
                       : Theme.of(context).dividerColor,
                   width: isSelected ? 2 : 1,
                 ),
@@ -159,7 +166,9 @@ class PlatformSelector extends StatelessWidget {
                     platform.displayName,
                     style: TextStyle(
                       color: isSelected ? platform.color : null,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       fontSize: 13,
                     ),
                   ),
@@ -177,21 +186,27 @@ class PlatformSelector extends StatelessWidget {
 class PlatformDetector {
   static SupportedPlatform? detectPlatform(String url) {
     final cleanUrl = url.toLowerCase().trim();
-    
+
     if (cleanUrl.contains('youtube.com') || cleanUrl.contains('youtu.be')) {
       return SupportedPlatform.youtube;
-    } else if (cleanUrl.contains('tiktok.com') || cleanUrl.contains('vm.tiktok.com')) {
+    } else if (cleanUrl.contains('tiktok.com') ||
+        cleanUrl.contains('vm.tiktok.com')) {
       return SupportedPlatform.tiktok;
     } else if (cleanUrl.contains('instagram.com')) {
       return SupportedPlatform.instagram;
-    } else if (cleanUrl.contains('reddit.com') || cleanUrl.contains('redd.it')) {
+    } else if (cleanUrl.contains('reddit.com') ||
+        cleanUrl.contains('redd.it')) {
       return SupportedPlatform.reddit;
-    } else if (cleanUrl.contains('twitter.com') || cleanUrl.contains('x.com') || cleanUrl.contains('t.co')) {
+    } else if (cleanUrl.contains('twitter.com') ||
+        cleanUrl.contains('x.com') ||
+        cleanUrl.contains('t.co')) {
       return SupportedPlatform.twitter;
-    } else if (cleanUrl.contains('facebook.com') || cleanUrl.contains('fb.com') || cleanUrl.contains('fb.watch')) {
+    } else if (cleanUrl.contains('facebook.com') ||
+        cleanUrl.contains('fb.com') ||
+        cleanUrl.contains('fb.watch')) {
       return SupportedPlatform.facebook;
     }
-    
+
     return null;
   }
 

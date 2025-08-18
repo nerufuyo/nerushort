@@ -53,9 +53,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                       const SizedBox(height: 16),
                       Text(
                         'Welcome to NeruShort',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
@@ -71,7 +70,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
               ),
               const SizedBox(height: 24),
-              
+
               // URL input section
               Card(
                 child: Padding(
@@ -81,12 +80,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                     children: [
                       Text(
                         'Enter Video URL',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
-                      
+
                       TextFormField(
                         controller: _urlController,
                         decoration: const InputDecoration(
@@ -97,7 +95,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         keyboardType: TextInputType.url,
                       ),
                       const SizedBox(height: 16),
-                      
+
                       ElevatedButton(
                         onPressed: _isDownloading ? null : _handleDownload,
                         style: ElevatedButton.styleFrom(
@@ -110,7 +108,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                             ? const SizedBox(
                                 height: 20,
                                 width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Text(
                                 'Download Video',
@@ -122,7 +122,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
               ),
               const SizedBox(height: 24),
-              
+
               // Supported platforms section
               Card(
                 child: Padding(
@@ -132,12 +132,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                     children: [
                       Text(
                         'Supported Platforms',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
-                      
+
                       _buildPlatformTile(
                         icon: Icons.play_circle_filled,
                         name: 'YouTube',
@@ -145,7 +144,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         color: Colors.red,
                       ),
                       const SizedBox(height: 8),
-                      
+
                       _buildPlatformTile(
                         icon: Icons.music_note,
                         name: 'TikTok',
@@ -153,7 +152,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         color: Colors.black,
                       ),
                       const SizedBox(height: 8),
-                      
+
                       _buildPlatformTile(
                         icon: Icons.camera_alt,
                         name: 'Instagram',
@@ -161,7 +160,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         color: Colors.purple,
                       ),
                       const SizedBox(height: 8),
-                      
+
                       _buildPlatformTile(
                         icon: Icons.forum,
                         name: 'Reddit',
@@ -173,7 +172,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
               ),
               const SizedBox(height: 24),
-              
+
               // Usage stats card (placeholder)
               Card(
                 child: Padding(
@@ -183,12 +182,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                     children: [
                       Text(
                         'Usage Statistics',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
-                      
+
                       Row(
                         children: [
                           Expanded(
@@ -251,10 +249,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
                 Text(
                   description,
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
               ],
             ),
@@ -282,18 +277,9 @@ class _HomePageState extends ConsumerState<HomePage> {
           const SizedBox(height: 8),
           Text(
             title,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 14,
-            ),
-          ),
+          Text(value, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
         ],
       ),
     );

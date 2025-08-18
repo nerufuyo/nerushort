@@ -38,10 +38,11 @@ final videoExtractionStateProvider = StateProvider<VideoExtractionState>((ref) {
 });
 
 /// Provider for video download queue
-final downloadQueueProvider = StateNotifierProvider<DownloadQueueNotifier, List<DownloadItem>>((ref) {
-  final downloadService = ref.watch(videoDownloadServiceProvider);
-  return DownloadQueueNotifier(downloadService);
-});
+final downloadQueueProvider =
+    StateNotifierProvider<DownloadQueueNotifier, List<DownloadItem>>((ref) {
+      final downloadService = ref.watch(videoDownloadServiceProvider);
+      return DownloadQueueNotifier(downloadService);
+    });
 
 /// State for video extraction
 class VideoExtractionState {
@@ -57,9 +58,9 @@ class VideoExtractionState {
 
   const VideoExtractionState.initial() : this(isLoading: false);
   const VideoExtractionState.loading() : this(isLoading: true);
-  const VideoExtractionState.success(VideoInfo videoInfo) 
+  const VideoExtractionState.success(VideoInfo videoInfo)
     : this(isLoading: false, videoInfo: videoInfo);
-  const VideoExtractionState.error(String error) 
+  const VideoExtractionState.error(String error)
     : this(isLoading: false, error: error);
 
   VideoExtractionState copyWith({

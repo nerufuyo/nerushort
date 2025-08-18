@@ -8,10 +8,10 @@ class DownloadItem {
   final VideoQuality selectedQuality;
   final String downloadPath;
   final DownloadStatus status;
-  final double progress;        // 0.0 to 1.0
+  final double progress; // 0.0 to 1.0
   final int downloadedBytes;
   final int totalBytes;
-  final double downloadSpeed;   // bytes per second
+  final double downloadSpeed; // bytes per second
   final Duration? timeRemaining;
   final DateTime createdAt;
   final DateTime? startedAt;
@@ -65,7 +65,8 @@ class DownloadItem {
 
   /// Check if download is active
   bool get isActive {
-    return status == DownloadStatus.downloading || status == DownloadStatus.processing;
+    return status == DownloadStatus.downloading ||
+        status == DownloadStatus.processing;
   }
 
   /// Check if download is completed successfully
@@ -75,10 +76,12 @@ class DownloadItem {
   bool get isFailed => status == DownloadStatus.failed;
 
   /// Check if download can be retried
-  bool get canRetry => status == DownloadStatus.failed || status == DownloadStatus.cancelled;
+  bool get canRetry =>
+      status == DownloadStatus.failed || status == DownloadStatus.cancelled;
 
   /// Check if download can be cancelled
-  bool get canCancel => status == DownloadStatus.pending || status == DownloadStatus.downloading;
+  bool get canCancel =>
+      status == DownloadStatus.pending || status == DownloadStatus.downloading;
 
   /// Get progress percentage
   double get progressPercentage => progress * 100;
@@ -86,7 +89,8 @@ class DownloadItem {
   /// Get formatted download speed
   String get formattedSpeed {
     if (downloadSpeed < 1024) return '${downloadSpeed.toStringAsFixed(0)} B/s';
-    if (downloadSpeed < 1048576) return '${(downloadSpeed / 1024).toStringAsFixed(1)} KB/s';
+    if (downloadSpeed < 1048576)
+      return '${(downloadSpeed / 1024).toStringAsFixed(1)} KB/s';
     return '${(downloadSpeed / 1048576).toStringAsFixed(1)} MB/s';
   }
 
@@ -100,10 +104,10 @@ class DownloadItem {
   /// Get estimated time remaining formatted
   String get formattedTimeRemaining {
     if (timeRemaining == null) return '--:--';
-    
+
     final minutes = timeRemaining!.inMinutes;
     final seconds = timeRemaining!.inSeconds % 60;
-    
+
     if (minutes > 0) {
       return '$minutes:${seconds.toString().padLeft(2, '0')}';
     } else {
@@ -166,14 +170,15 @@ class DownloadItem {
   int get hashCode => id.hashCode;
 
   @override
-  String toString() => 'DownloadItem(id: $id, status: $status, progress: ${progressPercentage.toStringAsFixed(1)}%)';
+  String toString() =>
+      'DownloadItem(id: $id, status: $status, progress: ${progressPercentage.toStringAsFixed(1)}%)';
 }
 
 /// Download status enumeration
 enum DownloadStatus {
   pending,
   downloading,
-  processing,    // Post-processing (watermark removal, format conversion)
+  processing, // Post-processing (watermark removal, format conversion)
   paused,
   completed,
   failed,
@@ -202,7 +207,8 @@ extension DownloadStatusExtension on DownloadStatus {
   }
 
   bool get isActive {
-    return this == DownloadStatus.downloading || this == DownloadStatus.processing;
+    return this == DownloadStatus.downloading ||
+        this == DownloadStatus.processing;
   }
 
   bool get isCompleted => this == DownloadStatus.completed;
@@ -253,7 +259,8 @@ class DownloadOptions {
       enableRetry: enableRetry ?? this.enableRetry,
       maxRetryAttempts: maxRetryAttempts ?? this.maxRetryAttempts,
       requireWifi: requireWifi ?? this.requireWifi,
-      enableBackgroundDownload: enableBackgroundDownload ?? this.enableBackgroundDownload,
+      enableBackgroundDownload:
+          enableBackgroundDownload ?? this.enableBackgroundDownload,
       customFileName: customFileName ?? this.customFileName,
     );
   }
