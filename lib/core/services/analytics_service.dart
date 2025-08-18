@@ -1,6 +1,6 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:firebase_performance/firebase_performance.dart';
+// import 'package:firebase_crashlytics/firebase_crashlytics.dart'; // Temporarily disabled
+// import 'package:firebase_performance/firebase_performance.dart'; // Temporarily disabled
 import 'package:flutter/foundation.dart';
 import '../utils/log_service.dart';
 
@@ -12,8 +12,8 @@ class AnalyticsService {
   AnalyticsService._internal();
 
   late final FirebaseAnalytics _analytics;
-  late final FirebaseCrashlytics _crashlytics;
-  late final FirebasePerformance _performance;
+  // late final FirebaseCrashlytics _crashlytics; // Temporarily disabled
+  // late final FirebasePerformance _performance; // Temporarily disabled
 
   bool _isInitialized = false;
 
@@ -23,21 +23,21 @@ class AnalyticsService {
 
     try {
       _analytics = FirebaseAnalytics.instance;
-      _crashlytics = FirebaseCrashlytics.instance;
-      _performance = FirebasePerformance.instance;
+      // _crashlytics = FirebaseCrashlytics.instance; // Temporarily disabled
+      // _performance = FirebasePerformance.instance; // Temporarily disabled
 
       // Enable crash collection in release mode
-      await _crashlytics.setCrashlyticsCollectionEnabled(!kDebugMode);
+      // await _crashlytics.setCrashlyticsCollectionEnabled(!kDebugMode); // Temporarily disabled
 
       // Set custom keys for crash reporting
-      await _crashlytics.setCustomKey('app_version', '1.0.0');
-      await _crashlytics.setCustomKey(
-        'build_mode',
-        kDebugMode ? 'debug' : 'release',
-      );
+      // await _crashlytics.setCustomKey('app_version', '1.0.0'); // Temporarily disabled
+      // await _crashlytics.setCustomKey(
+      //   'build_mode',
+      //   kDebugMode ? 'debug' : 'release',
+      // ); // Temporarily disabled
 
       // Enable performance monitoring
-      await _performance.setPerformanceCollectionEnabled(!kDebugMode);
+      // await _performance.setPerformanceCollectionEnabled(!kDebugMode); // Temporarily disabled
 
       _isInitialized = true;
 
@@ -121,7 +121,7 @@ class AnalyticsService {
 
     try {
       await _analytics.setUserId(id: userId);
-      await _crashlytics.setUserIdentifier(userId);
+      // await _crashlytics.setUserIdentifier(userId); // Temporarily disabled
     } catch (e) {
       LogService.error(
         'Error setting user ID',
@@ -198,17 +198,17 @@ class AnalyticsService {
     );
 
     // Also log to crashlytics for detailed error tracking
-    await _crashlytics.recordError(
-      Exception('Download failed: $errorMessage'),
-      null,
-      fatal: false,
-      information: [
-        DiagnosticsProperty('platform', platform),
-        DiagnosticsProperty('quality', quality),
-        DiagnosticsProperty('video_id', videoId),
-        DiagnosticsProperty('error_type', errorType),
-      ],
-    );
+    // await _crashlytics.recordError( // Temporarily disabled
+    //   Exception('Download failed: $errorMessage'),
+    //   null,
+    //   fatal: false,
+    //   information: [
+    //     DiagnosticsProperty('platform', platform),
+    //     DiagnosticsProperty('quality', quality),
+    //     DiagnosticsProperty('video_id', videoId),
+    //     DiagnosticsProperty('error_type', errorType),
+    //   ],
+    // ); // Temporarily disabled
   }
 
   /// Log video editing events
@@ -314,8 +314,10 @@ class AnalyticsService {
   }
 
   /// Create and start a performance trace
-  Trace startTrace(String traceName) {
-    return _performance.newTrace(traceName);
+  dynamic startTrace(String traceName) {
+    // return _performance.newTrace(traceName); // Temporarily disabled
+    LogService.info('Performance trace started: $traceName', tag: 'Analytics');
+    return null; // Return null when Firebase Performance is disabled
   }
 
   /// Record non-fatal errors
@@ -336,12 +338,13 @@ class AnalyticsService {
         }
       }
 
-      await _crashlytics.recordError(
-        exception,
-        stackTrace,
-        fatal: fatal,
-        information: information,
-      );
+      // await _crashlytics.recordError( // Temporarily disabled
+      //   exception,
+      //   stackTrace,
+      //   fatal: fatal,
+      //   information: information,
+      // ); // Temporarily disabled
+      LogService.error('Error recorded: $exception', tag: 'AnalyticsService'); // Temporary logging
     } catch (e) {
       LogService.error(
         'Error recording crash',
@@ -356,7 +359,8 @@ class AnalyticsService {
     if (!_isInitialized) return;
 
     try {
-      await _crashlytics.recordFlutterFatalError(errorDetails);
+      // await _crashlytics.recordFlutterFatalError(errorDetails); // Temporarily disabled
+      LogService.error('Flutter error: ${errorDetails.exception}', tag: 'AnalyticsService'); // Temporary logging
     } catch (e) {
       LogService.error(
         'Error recording Flutter error',
@@ -371,7 +375,8 @@ class AnalyticsService {
     if (!_isInitialized) return;
 
     try {
-      await _crashlytics.setCustomKey(key, value);
+      // await _crashlytics.setCustomKey(key, value); // Temporarily disabled
+      LogService.info('Custom key set: $key = $value', tag: 'AnalyticsService'); // Temporary logging
     } catch (e) {
       LogService.error(
         'Error setting crash key $key',

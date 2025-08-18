@@ -33,16 +33,15 @@ dependencies:
 
   # Media & Video
   video_player: ^2.8.1
-  ffmpeg_kit_flutter: ^6.0.3
 
   # Monetization
-  google_mobile_ads: ^4.0.0
+  # google_mobile_ads: ^4.0.0  # Temporarily disabled for iOS stability
 
   # Analytics & Crash Reporting
   firebase_core: ^2.24.2
   firebase_analytics: ^10.7.4
-  firebase_crashlytics: ^3.4.8
-  firebase_performance: ^0.9.3+6
+  # firebase_crashlytics: ^3.4.8  # Temporarily disabled for iOS build
+  # firebase_performance: ^0.9.3+6  # Temporarily disabled for iOS build
 
   # Device & App Information
   package_info_plus: ^4.2.0

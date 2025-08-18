@@ -1,5 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+// import 'package:firebase_crashlytics/firebase_crashlytics.dart'; // Temporarily disabled for iOS
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +11,7 @@ import 'data/services/optimized_storage_service.dart';
 import 'data/services/optimized_network_service.dart';
 import 'presentation/widgets/performance_monitor_widget.dart';
 import 'presentation/app/nerushort_app.dart';
+import 'core/utils/log_service.dart';
 
 /// Main application entry point with production-ready initialization
 Future<void> main() async {
@@ -22,22 +23,27 @@ Future<void> main() async {
   await configService.initialize();
 
   // Initialize Firebase if enabled
-  if (configService.crashReportingEnabled || configService.analyticsEnabled) {
+  if (configService.analyticsEnabled) {
     await Firebase.initializeApp();
-
-    // Setup crash reporting
-    if (configService.crashReportingEnabled) {
-      FlutterError.onError = (errorDetails) {
-        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-      };
-
-      // Pass all uncaught asynchronous errors to Crashlytics
-      PlatformDispatcher.instance.onError = (error, stack) {
-        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-        return true;
-      };
-    }
   }
+
+  // Setup basic error handling (without Crashlytics for now)
+  FlutterError.onError = (errorDetails) {
+    LogService.error(
+      'Flutter Error: ${errorDetails.exception}',
+      error: errorDetails.exception,
+      stackTrace: errorDetails.stack,
+    );
+    if (kDebugMode) {
+      FlutterError.presentError(errorDetails);
+    }
+  };
+
+  // Pass all uncaught asynchronous errors to logging
+  PlatformDispatcher.instance.onError = (error, stack) {
+    LogService.error('Platform Error: $error', error: error, stackTrace: stack);
+    return true;
+  };
 
   // Initialize analytics service
   final analyticsService = AnalyticsService();
